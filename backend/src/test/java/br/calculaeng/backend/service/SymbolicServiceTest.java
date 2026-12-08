@@ -3,6 +3,9 @@ package br.calculaeng.backend.service;
 import br.calculaeng.backend.dto.SymbolicRequest;
 import br.calculaeng.backend.dto.SymbolicResponse;
 import org.junit.jupiter.api.Test;
+import java.util.Collections;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class SymbolicServiceTest {
@@ -53,5 +56,33 @@ public class SymbolicServiceTest {
         
         SymbolicResponse resp = service.process(req);
         assertEquals("3/4", resp.getResult());
+    }
+
+    /** Uma conta única e longa do Java: pedir o cancelamento da thread não a interrompe. */
+    private static final String CONTA_QUE_NAO_PARA = "Mod(Fibonacci(200000000),7)";
+
+    private static SymbolicRequest pedido(String task, String expr) {
+        SymbolicRequest req = new SymbolicRequest();
+        req.setTask(task);
+        req.setExpr(expr);
+        req.setVariable("x");
+        return req;
+    }
+
+    @Test
+    public void depoisDeQuatroContasPesadasUmaDerivadaSimplesContinuaRespondendo() throws Exception {
+        var pesados = Executors.newFixedThreadPool(4);
+        try {
+            var respostas = pesados.invokeAll(Collections.nCopies(4,
+                    () -> service.process(pedido("simplify", CONTA_QUE_NAO_PARA))));
+            for (var resposta : respostas) {
+                var erro = assertThrows(ExecutionException.class, resposta::get);
+                assertInstanceOf(IllegalArgumentException.class, erro.getCause());
+            }
+
+            assertEquals("2*x", service.process(pedido("derive", "x^2")).getResult());
+        } finally {
+            pesados.shutdownNow();
+        }
     }
 }

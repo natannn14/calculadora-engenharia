@@ -65,6 +65,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case NOT_FOUND -> "Endereço não encontrado.";
             case METHOD_NOT_ALLOWED -> "Método não permitido neste endereço.";
             case UNSUPPORTED_MEDIA_TYPE -> "Formato não suportado. Envie JSON.";
+            case SERVICE_UNAVAILABLE -> "O servidor está ocupado com outros cálculos. Tente de novo em instantes.";
             default -> "Não foi possível atender o pedido.";
         };
     }
