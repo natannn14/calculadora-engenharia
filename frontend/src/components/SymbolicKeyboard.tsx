@@ -17,7 +17,7 @@ const AI_KEYS = [
   { label: "cos",  value: "cos(",      class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
   { label: "tg",   value: "tan(",      class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
   { label: "ln",   value: "ln(",       class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
-  { label: "log",  value: "log(",      class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
+  { label: "log",  value: "log10(",      class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
   { label: "[",    value: "[",         class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10 hidden md:block" },
   { label: "]",    value: "]",         class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10 hidden md:block" },
   
@@ -79,6 +79,10 @@ export function SymbolicKeyboard({ onInsert, onBackspace }: SymbolicKeyboardProp
           </button>
         ))}
       </div>
+      <p className="mt-2 text-[14px] text-[var(--color-text-secondary)]">
+        O botão log usa base 10 e insere log10(. O botão ln usa base e. Ao digitar, escreva log10( ou ln(,
+        porque log( sozinho é o logaritmo natural. Nas respostas, Log é o logaritmo natural.
+      </p>
     </div>
   );
 }

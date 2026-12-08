@@ -43,4 +43,15 @@ describe('SymbolicForm', () => {
 
     expect(await screen.findByText('Tarefa desconhecida: x')).toBeInTheDocument();
   });
+
+  it('o botão "log" insere o logaritmo de base 10, e a tela explica log e ln', async () => {
+    const usuario = userEvent.setup();
+    render(<SymbolicForm />);
+
+    await usuario.click(screen.getByRole('button', { name: 'Limpar' }));
+    await usuario.click(screen.getByRole('button', { name: 'log' }));
+
+    expect(screen.getByPlaceholderText('Digite a expressão...')).toHaveValue('log10(');
+    expect(screen.getByText(/O botão log usa base 10/)).toBeInTheDocument();
+  });
 });
