@@ -28,6 +28,10 @@ public class SymbolicService {
         }
     }
 
+    private static void exigirSubintervalos(int n) {
+        if (n <= 0) throw new IllegalArgumentException("O número de subintervalos precisa ser maior que zero");
+    }
+
     private String normalize(String expr) {
         if (expr == null) return "";
         return expr.replaceAll("(?i)\\btg\\b", "tan")
@@ -113,6 +117,7 @@ public class SymbolicService {
                     double a = req.getLowerLimit() != null ? req.getLowerLimit() : 0.0;
                     double b = req.getUpperLimit() != null ? req.getUpperLimit() : 1.0;
                     int n = req.getSubintervals() != null ? req.getSubintervals() : 100;
+                    exigirSubintervalos(n);
                     double h = (b - a) / n;
                     String varT = req.getVariable();
                     
@@ -129,6 +134,7 @@ public class SymbolicService {
                     double as = req.getLowerLimit() != null ? req.getLowerLimit() : 0.0;
                     double bs = req.getUpperLimit() != null ? req.getUpperLimit() : 1.0;
                     int ns = req.getSubintervals() != null ? req.getSubintervals() : 100;
+                    exigirSubintervalos(ns);
                     if (ns % 2 != 0) ns++; // Simpson requer N par
                     double hs = (bs - as) / ns;
                     String varS = req.getVariable();

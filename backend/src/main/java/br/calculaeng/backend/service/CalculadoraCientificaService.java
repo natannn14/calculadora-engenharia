@@ -55,6 +55,8 @@ public class CalculadoraCientificaService {
     }
 
     private EngineResultDto buildResult(double value, String operationDesc, String usedFormulaId, String resultUnit) {
+        exigir(Double.isFinite(value), "O resultado é grande demais para ser representado");
+
         EngineStepDto step = EngineStepDto.builder()
                 .index(1)
                 .description(String.format("Calculando %s", operationDesc))
@@ -78,15 +80,19 @@ public class CalculadoraCientificaService {
     }
 
     public double tangente(double angulo, boolean isGraus) {
-        return Math.tan(isGraus ? Math.toRadians(angulo) : angulo);
+        double rad = isGraus ? Math.toRadians(angulo) : angulo;
+        exigir(Math.abs(Math.cos(rad)) > 1e-12, "A tangente não é definida para esse ângulo");
+        return Math.tan(rad);
     }
 
     public double arcoSeno(double valor, boolean isGraus) {
+        exigir(valor >= -1 && valor <= 1, "O valor precisa estar entre -1 e 1");
         double rad = Math.asin(valor);
         return isGraus ? Math.toDegrees(rad) : rad;
     }
 
     public double arcoCosseno(double valor, boolean isGraus) {
+        exigir(valor >= -1 && valor <= 1, "O valor precisa estar entre -1 e 1");
         double rad = Math.acos(valor);
         return isGraus ? Math.toDegrees(rad) : rad;
     }
@@ -109,14 +115,18 @@ public class CalculadoraCientificaService {
     }
 
     public double log10(double x) {
+        exigirLogaritmando(x);
         return Math.log10(x);
     }
 
     public double ln(double x) {
+        exigirLogaritmando(x);
         return Math.log(x);
     }
 
     public double logBase(double x, double base) {
+        exigirLogaritmando(x);
+        exigir(base > 0 && base != 1, "A base precisa ser positiva e diferente de 1");
         return Math.log(x) / Math.log(base);
     }
 
@@ -130,6 +140,14 @@ public class CalculadoraCientificaService {
 
     public double getE() {
         return Math.E;
+    }
+
+    private static void exigir(boolean condicao, String mensagem) {
+        if (!condicao) throw new IllegalArgumentException(mensagem);
+    }
+
+    private static void exigirLogaritmando(double x) {
+        exigir(x > 0, "O logaritmo só existe para valores positivos");
     }
 
     public double getPhi() {
