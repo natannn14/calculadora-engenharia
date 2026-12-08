@@ -4,15 +4,15 @@ Calculadoras de engenharia e matemática no navegador. Quem estuda engenharia pr
 
 **[Como rodar](#como-rodar)** | [Ver código](#ver-código)
 
-![Tela de cálculo de viga: desenho da viga, resultado, forças nos apoios e passo a passo](docs/viga.png)
+![Tela de cálculo de viga: dados, forças nos apoios, diagramas de cortante e momento e memória de cálculo](docs/viga.png)
 
 ## O que dá para fazer
 
-1. **Calcular uma viga** apoiada nas duas pontas com carga distribuída: forças nos apoios, esforço cortante máximo, momento fletor máximo e o passo a passo.
+1. **Calcular uma viga** apoiada nas duas pontas com carga distribuída: forças nos apoios, esforço cortante e momento fletor máximos, os dois diagramas e a memória de cálculo.
 2. **Resolver contas de matemática**: derivadas, integrais, equações, matrizes, números complexos, trigonometria e estatística.
 3. **Consultar uma biblioteca de fórmulas** com variáveis, hipóteses, limitações e erros comuns.
 
-![Tela inicial com o botão "Calcular uma viga" e a lista das outras calculadoras](docs/home.png)
+![Tela inicial com o botão "Calcular uma viga" e o exemplo desenhado](docs/home.png)
 
 ## Como funciona
 
@@ -29,7 +29,9 @@ Navegador (React)  --  JSON  -->  API (Spring Boot)
 | Testes | JUnit e MockMvc no backend, Vitest e Testing Library no frontend |
 | Entrega | GitHub Actions, Dockerfile para a API |
 
-O backend não usa banco de dados. A biblioteca de fórmulas é um conjunto de arquivos JSON dentro do frontend.
+O backend não usa banco de dados. A biblioteca de fórmulas é um conjunto de arquivos JSON dentro do frontend, e as equações são desenhadas com o MathML do próprio navegador.
+
+Álgebra e cálculo rodam em processos Java separados do servidor (dois, por padrão). Um cálculo que passa de 5 segundos tem o processo encerrado; cancelar apenas a thread não parava contas longas. Para ajustar: `CALCULO_PROCESSOS` (padrão `2`) e `CALCULO_MEMORIA` (padrão `256m` por processo).
 
 ### Rotas da API
 
@@ -96,10 +98,15 @@ O GitHub Actions roda esses comandos a cada push e pull request ([`ci.yml`](.git
 
 ## Limitações conhecidas
 
-- A viga calculada é só a bi-apoiada com carga uniformemente distribuída, sem diagrama de esforços.
+- A viga calculada é só a bi-apoiada com carga uniformemente distribuída. O peso próprio só entra se for somado à carga.
 - As expressões de álgebra e cálculo seguem a sintaxe do Symja, e os resultados saem nessa notação (por exemplo, `{{x->6,y->4}}`).
-- A biblioteca mostra as equações como texto LaTeX, sem formatação.
+- Pedidos pesados repetidos ocupam os processos de cálculo: quem espera mais de 15 segundos por uma vaga recebe erro 503. Depois de um cálculo interrompido, o próximo espera um processo novo subir (alguns segundos).
+- Fora da viga, os resultados usam ponto como separador decimal.
 - A API não tem autenticação nem limite de requisições.
+
+## Fontes
+
+Archivo e Atkinson Hyperlegible Next, sob a SIL Open Font License. Os arquivos e as licenças estão em [`frontend/public/fonts`](frontend/public/fonts); o site não pede nada a servidores de terceiros para exibi-las.
 
 ## Ver código
 

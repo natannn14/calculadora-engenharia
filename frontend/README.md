@@ -1,32 +1,26 @@
-# React + TypeScript + Vite
+# CalculaEng: frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Site em React, TypeScript e Vite. O que o projeto faz e como rodar a API estão no [README da raiz](../README.md).
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+npm run dev      # http://localhost:5173, com a API em http://localhost:8080
+npm run lint
+npm test
+npm run build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Para usar outra API, copie `.env.example` para `.env` e ajuste `VITE_API_URL`. Deploy em [README-DEPLOY.md](README-DEPLOY.md).
+
+## Onde fica cada coisa
+
+| Caminho em `src/` | O que tem |
+|---|---|
+| `components/` | um formulário por calculadora e a tela de resultado |
+| `components/viga/` | desenho da viga e dos diagramas |
+| `components/ui/`, `components/layout/` | campos, botões e cabeçalho |
+| `features/` | tela inicial e biblioteca de fórmulas |
+| `api.ts` | chamada à API, prazos e mensagens de erro |
+| `numero.ts` | leitura dos números digitados (vírgula ou ponto) |
+| `knowledge/`, `repository/` | fórmulas, constantes e materiais em JSON |
+| `index.css` | cores, fontes e estilos |
