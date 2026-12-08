@@ -11,7 +11,7 @@ Este documento registra o estado atual do repositório. Atualizar a cada tarefa 
 |------------------------|---------------------------------|------------------------------|--------|
 | Básica                 | CalculadoraBasicaController     | `/matematica/basico`         | ✅ OK  |
 | Científica             | CalculadoraCientificaController | `/matematica/cientifico`     | ✅ OK  |
-| Álgebra e Equações     | AlgebraController               | `/matematica/algebra`        | ✅ OK  |
+| Álgebra e Equações     | CalculadoraController           | `/matematica/algebra`        | ✅ OK  |
 | Cálculo Dif. e Integ.  | CalculadoraController           | `/matematica/calculo`        | ✅ OK  |
 | Matrizes e Vetores     | MatrizesController              | `/matematica/matrizes`       | ✅ OK  |
 | Números Complexos      | ComplexosController             | `/matematica/complexos`      | ✅ OK  |
@@ -92,7 +92,7 @@ Todo cálculo deve:
 - [x] Infraestrutura de i18n (pt-BR)
 - [x] Contexto de Modo de Usuário (`UserModeContext`)
 - [x] Knowledge Base inicial (1 fórmula, 5 constantes, 2 materiais)
-- [ ] PWA (manifest.json + service worker) — próxima tarefa
+- [x] PWA (manifest.json + service worker)
 
 ### v0.2 — Biblioteca de Fórmulas
 - [ ] UI da Biblioteca (busca, filtro por disciplina, renderização LaTeX com KaTeX)
@@ -144,8 +144,8 @@ Todo cálculo deve:
 
 ## 5. Débitos Técnicos Restantes
 
-- [ ] PWA: `manifest.json`, `vite-plugin-pwa`, service worker.
+- [ ] Tratamento de erros inesperados na API (testes em `GlobalExceptionHandlerTest`).
 - [ ] Expandir Knowledge Base (mais fórmulas, constantes, materiais).
 - [ ] Backend: Retorno rico (`EngineResult`) para todos os controllers.
-- [ ] Testes unitários para BeamService, MatrizesService, EstatisticaService.
-- [ ] UI para Biblioteca de Fórmulas e Constantes.
+- [x] Testes de API para vigas, matrizes e estatística.
+- [ ] UI para constantes e materiais (a de fórmulas já existe).
