@@ -30,6 +30,6 @@ Certifique-se de que o backend já foi implantado (ex: no Render) e que você te
    - Configure também `SPRING_PROFILES_ACTIVE=prod`. Só esse perfil lê `CORS_ALLOWED_ORIGINS`; sem ele a variável é ignorada e o navegador bloqueia as chamadas à API.
    - O backend pode precisar ser reiniciado para carregar a nova origem no CORS.
 
-## Endereços internos (ainda não configurado)
+## Endereços internos
 
-O site é uma aplicação de página única: abrir direto um endereço como `/engenharia/vigas` exige que a hospedagem devolva o `index.html` para qualquer caminho. O repositório não tem essa regra (`vercel.json` na Vercel, `_redirects` na Netlify) e o comportamento no site publicado não foi conferido. Depois do deploy, abra um endereço interno direto; se der 404, é essa regra que falta.
+O `vercel.json` devolve o `index.html` para qualquer caminho, então abrir direto um endereço como `/engenharia/vigas` funciona. Na Netlify seria preciso um arquivo `_redirects` equivalente.
