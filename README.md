@@ -96,7 +96,6 @@ O GitHub Actions roda esses comandos a cada push e pull request ([`ci.yml`](.git
 
 ## Limitações conhecidas
 
-- O tratamento de erros inesperados na API ainda precisa ser corrigido: alguns pedidos inválidos voltam com o código HTTP errado e com detalhes internos na mensagem. Os testes que descrevem o comportamento esperado estão desativados em [`GlobalExceptionHandlerTest`](backend/src/test/java/br/calculaeng/backend/controller/GlobalExceptionHandlerTest.java).
 - A viga calculada é só a bi-apoiada com carga uniformemente distribuída, sem diagrama de esforços.
 - As expressões de álgebra e cálculo seguem a sintaxe do Symja, e os resultados saem nessa notação (por exemplo, `{{x->6,y->4}}`).
 - A biblioteca mostra as equações como texto LaTeX, sem formatação.

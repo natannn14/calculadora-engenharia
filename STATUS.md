@@ -144,7 +144,7 @@ Todo cálculo deve:
 
 ## 5. Débitos Técnicos Restantes
 
-- [ ] Tratamento de erros inesperados na API (testes em `GlobalExceptionHandlerTest`).
+- [x] Tratamento de erros inesperados na API (testes em `GlobalExceptionHandlerTest`).
 - [ ] Expandir Knowledge Base (mais fórmulas, constantes, materiais).
 - [ ] Backend: Retorno rico (`EngineResult`) para todos os controllers.
 - [x] Testes de API para vigas, matrizes e estatística.
