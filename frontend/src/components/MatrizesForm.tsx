@@ -95,8 +95,7 @@ export function MatrizesForm() {
       } else {
         if (data.resultado !== undefined && data.result === undefined) {
            setEngineResult({
-             result: "Matriz/Vetor Resultante",
-             calculationSteps: [{ index: 1, description: "Resultado Formatado", formula: formatResult(String(data.resultado)) }]
+             result: formatResult(String(data.resultado)),
            });
         } else {
            setEngineResult(data);

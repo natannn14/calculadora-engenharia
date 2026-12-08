@@ -106,7 +106,7 @@ export const EngineResultView: React.FC<EngineResultViewProps> = ({ result }) =>
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-emerald-500 to-transparent opacity-50"></div>
         <h2 className="text-sm font-medium text-emerald-400/80 uppercase tracking-widest mb-2">Resultado Final</h2>
         <div className="flex items-baseline justify-center space-x-3 flex-wrap">
-          <span className={`${String(result.result).length > 20 ? 'text-2xl md:text-4xl break-words' : 'text-5xl md:text-6xl'} font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-emerald-200 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] min-w-0`}>
+          <span className={`${String(result.result).length > 20 ? 'text-2xl md:text-4xl break-words' : 'text-5xl md:text-6xl'} whitespace-pre-wrap font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-emerald-200 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] min-w-0`}>
             {result.result}
           </span>
           {result.resultUnit && (
