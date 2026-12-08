@@ -22,5 +22,4 @@ A biblioteca de fórmulas (`/biblioteca`) tem 20 fórmulas em JSON. Há também 
 - Os formatos de resposta e de erro mudam de uma rota para outra.
 - A API não tem autenticação, limite de requisições nem documentação OpenAPI.
 - Fora da viga, os resultados usam ponto decimal.
-- Há código preparado e sem uso: `plugins/`, `core/context/UserModeContext.tsx` e `core/i18n/`.
 - O site publicado precisa de uma regra para endereços internos (ver `frontend/README-DEPLOY.md`).
