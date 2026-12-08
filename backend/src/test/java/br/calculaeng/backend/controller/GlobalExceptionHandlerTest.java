@@ -1,7 +1,6 @@
 package br.calculaeng.backend.controller;
 
 import br.calculaeng.backend.service.BeamService;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +13,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.nio.charset.StandardCharsets;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
@@ -23,11 +24,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Comportamento desejado do tratamento de erros.
- *
- * Os testes com @Disabled descrevem o que ainda não funciona. Para cada um:
- * remova o @Disabled, veja o teste falhar, corrija o código.
- * Os testes sem @Disabled passam hoje e devem continuar passando depois.
+ * Contrato do tratamento de erros: erro do pedido responde 4xx com mensagem;
+ * falha inesperada responde 500 genérico e o detalhe fica só no log.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -53,10 +51,9 @@ class GlobalExceptionHandlerTest {
         doThrow(new IllegalStateException(DETALHE_INTERNO)).when(beamService).calculate(any());
     }
 
-    // ----- Desejado, ainda não implementado -----
+    // ----- Erros de protocolo e falhas inesperadas -----
 
     @Test
-    @Disabled("Pendente: remova o @Disabled, veja falhar e corrija")
     void erroInesperadoResponde500ComMensagemGenerica() throws Exception {
         simularFalhaInesperada();
 
@@ -68,7 +65,6 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @Disabled("Pendente: remova o @Disabled, veja falhar e corrija")
     void erroInesperadoFicaRegistradoNoLog(CapturedOutput saida) throws Exception {
         simularFalhaInesperada();
 
@@ -78,7 +74,6 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @Disabled("Pendente: remova o @Disabled, veja falhar e corrija")
     void jsonMalformadoResponde400SemDetalheInterno() throws Exception {
         String corpo = postJson("/api/basico/calcular", "{\"operacao\":")
                 .andExpect(status().isBadRequest())
@@ -88,25 +83,22 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @Disabled("Pendente: remova o @Disabled, veja falhar e corrija")
     void rotaInexistenteResponde404() throws Exception {
         mockMvc.perform(get("/api/nao-existe")).andExpect(status().isNotFound());
     }
 
     @Test
-    @Disabled("Pendente: remova o @Disabled, veja falhar e corrija")
     void metodoErradoResponde405() throws Exception {
         mockMvc.perform(get("/api/basico/calcular")).andExpect(status().isMethodNotAllowed());
     }
 
     @Test
-    @Disabled("Pendente: remova o @Disabled, veja falhar e corrija")
     void contentTypeErradoResponde415() throws Exception {
         mockMvc.perform(post("/api/basico/calcular").contentType(MediaType.TEXT_PLAIN).content("x"))
                 .andExpect(status().isUnsupportedMediaType());
     }
 
-    // ----- Proteção: passa hoje e deve continuar passando -----
+    // ----- Erros esperados continuam respondendo 400 -----
 
     /** O frontend mostra ao usuário o que vem em warnings[].message. */
     private void esperaErro400(ResultActions resposta) throws Exception {
@@ -119,6 +111,15 @@ class GlobalExceptionHandlerTest {
     void expressaoDigitadaErradaResponde400() throws Exception {
         esperaErro400(postJson("/api/symbolic", """
                 {"task":"derive","expr":"x^(","variable":"x"}"""));
+    }
+
+    @Test
+    void expressaoInvalidaNaoMostraDetalheDaBiblioteca() throws Exception {
+        String corpo = postJson("/api/symbolic", """
+                {"task":"derive","expr":"x^(","variable":"x"}""")
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        assertThat(corpo).contains("Expressão inválida").doesNotContain("Erro inesperado", "Exception", "matheclipse");
     }
 
     @Test

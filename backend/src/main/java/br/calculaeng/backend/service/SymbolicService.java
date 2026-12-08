@@ -15,7 +15,7 @@ public class SymbolicService {
 
     private final ExecutorService executor = Executors.newFixedThreadPool(4);
 
-    private IExpr evalWithTimeout(String cmd) throws Exception {
+    private IExpr evalWithTimeout(String cmd) throws InterruptedException {
         // Cria uma nova instância a cada avaliação para evitar concorrência/thread lock
         ExprEvaluator localEvaluator = new ExprEvaluator();
         
@@ -24,7 +24,10 @@ public class SymbolicService {
             return future.get(5, TimeUnit.SECONDS);
         } catch (TimeoutException e) {
             future.cancel(true);
-            throw new RuntimeException("Expressão muito complexa ou tempo de cálculo excedido", e);
+            throw new IllegalArgumentException("Expressão muito complexa ou tempo de cálculo excedido", e);
+        } catch (ExecutionException e) {
+            // A avaliação só roda a expressão digitada: se ela falha, o problema está no pedido.
+            throw new IllegalArgumentException("Expressão inválida. Confira parênteses, operadores e a variável.", e);
         }
     }
 
@@ -188,10 +191,9 @@ public class SymbolicService {
             resp.setSteps(steps);
             return resp;
             
-        } catch (IllegalArgumentException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new RuntimeException(e.getMessage() != null ? e.getMessage() : "Expressão inválida", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Cálculo interrompido", e);
         }
     }
 }
