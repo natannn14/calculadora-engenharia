@@ -80,7 +80,7 @@ export function ComplexosForm() {
 
   return (
     <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-4xl mx-auto tema-omnitrix">
-      <SectionHeader title="Números Complexos" subtitle="Fase: 6" />
+      <SectionHeader title="Números Complexos" subtitle="Forma retangular e polar" />
 
       <Card>
         <CardHeader>

@@ -37,11 +37,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/matematica/complexos":   "Números Complexos",
   "/matematica/estatistica": "Estatística e Probabilidade",
   "/engenharia/vigas":       "Engenharia Estrutural — Vigas",
-  "/fisica":                 "Física",
-  "/engenharia":             "Engenharia",
-  "/ferramentas":            "Ferramentas",
   "/biblioteca":             "Biblioteca de Conhecimento",
-  "/configuracoes":          "Configurações",
   "/menu":                   "Todos os Módulos",
 };
 
@@ -57,38 +53,6 @@ function LoadingSpinner() {
           Carregando módulo...
         </span>
       </div>
-    </div>
-  );
-}
-
-// ─── Module placeholders (Física, Ferramentas, Config) ───────────────────────
-function ModulePlaceholder({ title, icon, items = [] }: { title: string; icon: string; items?: string[] }) {
-  return (
-    <div className="flex flex-col gap-6 items-start py-4 w-full max-w-4xl mx-auto">
-      <div className="flex items-center gap-4">
-        <span className="material-symbols-outlined text-[48px] text-[var(--color-primary)]">{icon}</span>
-        <div>
-          <h1 className="font-display text-[var(--font-size-h1)] text-[var(--color-text-primary)] leading-none">{title}</h1>
-          <span className="font-mono-code text-[var(--font-size-small)] text-[var(--color-primary)] uppercase tracking-widest opacity-70">
-            Em desenvolvimento
-          </span>
-        </div>
-      </div>
-      {items.length > 0 && (
-        <div className="w-full bg-[var(--color-surface-elevated)] border border-[var(--color-border)] rounded-xl p-6">
-          <p className="font-label-caps text-[var(--font-size-caption)] text-[var(--color-text-muted)] uppercase tracking-widest mb-4">
-            Previsto para este módulo:
-          </p>
-          <ul className="flex flex-col gap-2">
-            {items.map((item, i) => (
-              <li key={i} className="flex items-center gap-3 font-body-md text-[var(--color-text-secondary)]">
-                <span className="material-symbols-outlined text-[16px] text-[var(--color-primary)]">schedule</span>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </div>
   );
 }
@@ -161,29 +125,12 @@ function App() {
           <Route path="/matematica/estatistica" element={<EstatisticaForm />} />
           <Route path="/matematica" element={<Navigate to="/" replace />} />
 
-          {/* ── Física ───────────────────────────────────────── */}
-          <Route path="/fisica" element={
-            <ModulePlaceholder title="Física" icon="bolt" items={["Cinemática e Dinâmica", "Termodinâmica", "Eletromagnetismo", "Óptica e Ondas"]} />
-          } />
-
           {/* ── Engenharia ───────────────────────────────────── */}
           <Route path="/engenharia/vigas" element={<BeamForm />} />
-          <Route path="/engenharia" element={
-            <ModulePlaceholder title="Engenharia" icon="engineering" items={["Resistência dos Materiais", "Hidráulica e Hidrologia", "Circuitos Elétricos", "Geotecnia"]} />
-          } />
-
-          {/* ── Ferramentas ──────────────────────────────────── */}
-          <Route path="/ferramentas" element={
-            <ModulePlaceholder title="Ferramentas" icon="build" items={["Conversor de Unidades", "Memorial Descritivo (PDF)", "Calculadora de Constantes"]} />
-          } />
+          <Route path="/engenharia" element={<Navigate to="/engenharia/vigas" replace />} />
 
           {/* ── Biblioteca ───────────────────────────────────── */}
           <Route path="/biblioteca" element={<BibliotecaPage />} />
-
-          {/* ── Configurações ────────────────────────────────── */}
-          <Route path="/configuracoes" element={
-            <ModulePlaceholder title="Configurações" icon="settings" items={["Modo Estudante / Profissional", "Seleção de PPC do Curso", "Idioma (i18n)", "PWA e Offline"]} />
-          } />
 
           {/* ── Mobile Menu ──────────────────────────────────── */}
           <Route path="/menu" element={<MobileMenu />} />

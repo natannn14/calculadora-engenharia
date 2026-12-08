@@ -85,7 +85,7 @@ export function SymbolicForm() {
 
   return (
     <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-5xl mx-auto tema-omnitrix">
-      <SectionHeader title="Cálculo Diferencial e Integral" subtitle="Engine Ready | Precision: High" />
+      <SectionHeader title="Cálculo Diferencial e Integral" subtitle="Derivadas, integrais e limites" />
 
       <Card>
         <CardHeader>

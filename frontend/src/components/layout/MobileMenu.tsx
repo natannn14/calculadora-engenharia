@@ -14,12 +14,6 @@ const ALL_GROUPS = [
     ]
   },
   {
-    title: "⚛️ Física",
-    items: [
-      { to: "/fisica", icon: "bolt", label: "Física (em breve)" },
-    ]
-  },
-  {
     title: "🏗️ Engenharia",
     items: [
       { to: "/engenharia/vigas", icon: "schema", label: "Vigas & Cargas" },
@@ -29,8 +23,6 @@ const ALL_GROUPS = [
     title: "Recursos",
     items: [
       { to: "/biblioteca",    icon: "menu_book", label: "Biblioteca" },
-      { to: "/ferramentas",   icon: "build",     label: "Ferramentas" },
-      { to: "/configuracoes", icon: "settings",   label: "Configurações" },
     ]
   }
 ];

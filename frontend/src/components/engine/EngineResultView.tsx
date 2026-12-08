@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { EngineResult, EngineWarning, EngineStep } from '../../core/types/engine';
-import { AlertTriangle, Info, XCircle, ChevronDown, ChevronUp, BookOpen, Activity } from 'lucide-react';
+import { AlertTriangle, Info, XCircle, ChevronDown, ChevronUp, Activity } from 'lucide-react';
 
 interface EngineResultViewProps {
   result: EngineResult;
@@ -21,7 +21,7 @@ const WarningCard: React.FC<{ warning: EngineWarning }> = ({ warning }) => {
     <div className={`p-4 rounded-xl border backdrop-blur-sm flex items-start space-x-3 mb-4 shadow-lg ${bgClass}`}>
       <Icon className={`w-6 h-6 shrink-0 mt-0.5 ${iconColor}`} />
       <div>
-        <h4 className="font-semibold">{warning.code || warning.severity}</h4>
+        <h4 className="font-semibold">{isError ? 'Não foi possível calcular' : isWarning ? 'Atenção' : 'Informação'}</h4>
         <p className="text-sm opacity-90">{warning.message}</p>
       </div>
     </div>
@@ -106,24 +106,13 @@ export const EngineResultView: React.FC<EngineResultViewProps> = ({ result }) =>
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-emerald-500 to-transparent opacity-50"></div>
         <h2 className="text-sm font-medium text-emerald-400/80 uppercase tracking-widest mb-2">Resultado Final</h2>
         <div className="flex items-baseline justify-center space-x-3 flex-wrap">
-          <span className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-emerald-200 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]">
+          <span className={`${String(result.result).length > 20 ? 'text-2xl md:text-4xl break-words' : 'text-5xl md:text-6xl'} font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-emerald-200 drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] min-w-0`}>
             {result.result}
           </span>
           {result.resultUnit && (
             <span className="text-2xl text-emerald-400 font-semibold">{result.resultUnit}</span>
           )}
         </div>
-        
-        {/* Integração Knowledge Base */}
-        {result.usedFormulaId && (
-          <button 
-            onClick={() => console.log('Abrir fórmula:', result.usedFormulaId)}
-            className="mt-6 inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition-all text-sm group"
-          >
-            <BookOpen className="w-4 h-4 group-hover:scale-110 transition-transform" />
-            <span>Ver detalhes da fórmula na Biblioteca</span>
-          </button>
-        )}
       </div>
 
       {/* Resultados Intermediários */}
@@ -136,30 +125,6 @@ export const EngineResultView: React.FC<EngineResultViewProps> = ({ result }) =>
                 <span className="text-xl font-bold text-gray-100">{ir.value}</span>
                 {ir.unit && <span className="text-sm text-emerald-400">{ir.unit}</span>}
               </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Gráficos (Mocks/Placeholders) */}
-      {result.graphs && result.graphs.length > 0 && (
-        <div className="space-y-4">
-          {result.graphs.map((graph, idx) => (
-            <div key={idx} className="p-8 rounded-xl bg-black/40 border border-white/10 flex flex-col items-center justify-center text-center min-h-[250px] relative overflow-hidden group">
-              <div className="absolute inset-0 bg-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-              {graph.type === 'BEAM_DIAGRAM' ? (
-                <>
-                  <div className="w-32 h-1 bg-emerald-500/50 rounded-full mb-4 relative">
-                    <div className="absolute top-0 left-0 w-2 h-4 bg-gray-400 -translate-y-1/2"></div>
-                    <div className="absolute top-0 right-0 w-2 h-4 bg-gray-400 -translate-y-1/2"></div>
-                    <div className="absolute top-0 left-1/2 w-4 h-8 border-r-2 border-t-2 border-red-500 -translate-y-full -translate-x-1/2 opacity-70"></div>
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-200">Diagrama de Viga</h3>
-                  <p className="text-sm text-gray-500 mt-2">(Renderização visual em desenvolvimento)</p>
-                </>
-              ) : (
-                <p className="text-gray-400">Gráfico do tipo {graph.type} (Em breve)</p>
-              )}
             </div>
           ))}
         </div>
