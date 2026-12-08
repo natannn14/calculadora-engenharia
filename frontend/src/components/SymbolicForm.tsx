@@ -2,8 +2,10 @@ import { useState } from "react";
 import type { SymbolicRequest, SymbolicTask } from "../types";
 import { SymbolicKeyboard } from "./SymbolicKeyboard";
 import { Card, CardContent, CardHeader, CardFooter, Button, Input, Select, SectionHeader } from "./ui";
-import type { EngineResult } from "../core/types/engine";
 import { EngineResultView } from "./engine/EngineResultView";
+import { Demora } from "./Demora";
+import { useCalculo } from "../api";
+import { lerNumero } from "../numero";
 
 export function SymbolicForm() {
   const [task, setTask] = useState<SymbolicTask>("derive");
@@ -12,8 +14,8 @@ export function SymbolicForm() {
   const [lowerLimit, setLowerLimit] = useState<string>("0");
   const [upperLimit, setUpperLimit] = useState<string>("1");
   const [subintervals, setSubintervals] = useState<string>("100");
-  const [loading, setLoading] = useState(false);
-  const [engineResult, setEngineResult] = useState<EngineResult | null>(null);
+  const { resultado, carregando, demorando, calcular, limpar } = useCalculo();
+  const [erro, setErro] = useState("");
 
   function handleInsert(text: string, newTask?: SymbolicTask) {
     if (newTask) { setTask(newTask); return; }
@@ -21,52 +23,25 @@ export function SymbolicForm() {
   }
   function handleBackspace() { setExpr((prev) => prev.slice(0, -1)); }
 
-  async function handleSubmit() {
-    if (!expr) return;
-    setLoading(true); setEngineResult(null);
+  function handleSubmit() {
+    if (!expr.trim()) { setErro("Digite uma expressão."); return; }
+    setErro("");
 
     const payload: SymbolicRequest = { task, expr, variable, lang: "pt-BR" };
     if (task === "integral_trapezio" || task === "integral_simpson") {
-      payload.lowerLimit = parseFloat(lowerLimit) || 0;
-      payload.upperLimit = parseFloat(upperLimit) || 0;
-      payload.subintervals = parseInt(subintervals, 10) || 100;
-    }
-
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8080";
-      const res = await fetch(`${apiUrl}/api/symbolic`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-      });
-
-      const data: any = await res.json();
-
-      if (!res.ok) {
-        if (data.warnings) {
-           setEngineResult(data);
-        } else {
-           setEngineResult({
-             result: "Erro",
-             warnings: [{ code: "HTTP_ERROR", message: data.error || data.erro || `Erro HTTP: ${res.status}`, severity: "ERROR" }]
-           });
-        }
-      } else {
-        if (data.resultado === undefined && data.result !== undefined && data.calculationSteps === undefined) {
-           setEngineResult({
-             result: data.result,
-             calculationSteps: data.steps ? data.steps.map((p: string, i: number) => ({ index: i+1, description: p })) : undefined
-           });
-        } else {
-           setEngineResult(data);
-        }
+      const inferior = lerNumero(lowerLimit);
+      const superior = lerNumero(upperLimit);
+      const partes = lerNumero(subintervals);
+      if (inferior === null || superior === null || partes === null || !Number.isInteger(partes) || partes < 1) {
+        limpar();
+        setErro("Preencha os limites com números e N com um inteiro maior que zero.");
+        return;
       }
-    } catch (err: any) {
-      setEngineResult({
-        result: "Erro",
-        warnings: [{ code: "NETWORK_ERROR", message: err.message || "Erro ao comunicar com o backend", severity: "ERROR" }]
-      });
-    } finally {
-      setLoading(false);
+      payload.lowerLimit = inferior;
+      payload.upperLimit = superior;
+      payload.subintervals = partes;
     }
+    calcular("/api/symbolic", payload);
   }
 
   const taskOptions = [
@@ -87,6 +62,7 @@ export function SymbolicForm() {
     <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-5xl mx-auto tema-omnitrix">
       <SectionHeader title="Cálculo Diferencial e Integral" subtitle="Derivadas, integrais e limites" />
 
+      <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
         <CardHeader>
           <div className="flex flex-col md:flex-row w-full gap-[var(--spacing-md)]">
@@ -107,6 +83,13 @@ export function SymbolicForm() {
               onChange={(e) => setExpr(e.target.value)}
               placeholder="Digite a expressão..."
               spellCheck={false}
+              aria-label="Expressão"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
             />
           </div>
 
@@ -118,16 +101,20 @@ export function SymbolicForm() {
             </div>
           )}
 
+          {erro && <p role="alert" className="text-[var(--color-danger)] mb-2">{erro}</p>}
+
           <SymbolicKeyboard onInsert={handleInsert} onBackspace={handleBackspace} />
         </CardContent>
 
         <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
-          <Button variant="secondary" onClick={() => { setExpr(""); setEngineResult(null); }}>Limpar</Button>
-          <Button variant="primary" onClick={handleSubmit} disabled={loading}>{loading ? "Computando..." : "Computar"}</Button>
+          <Button type="button" variant="secondary" onClick={() => { setExpr(""); limpar(); }}>Limpar</Button>
+          <Button type="submit" variant="primary" disabled={carregando}>{carregando ? "Computando..." : "Computar"}</Button>
         </CardFooter>
       </Card>
+      </form>
 
-      {engineResult && <EngineResultView result={engineResult} />}
+      <Demora demorando={demorando} />
+      {resultado && <EngineResultView result={resultado} />}
     </div>
   );
 }

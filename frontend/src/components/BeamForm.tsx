@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import type { BeamRequest } from "../beamTypes";
-import type { EngineResult } from "../core/types/engine";
 import { EngineResultView } from "./engine/EngineResultView";
+import { Demora } from "./Demora";
+import { useCalculo } from "../api";
 import { BeamSchematic } from "./BeamSchematic";
 import { lerNumero } from "../numero";
 import { Card, CardContent, CardHeader, CardFooter, Button, Input, SectionHeader } from "./ui";
@@ -15,60 +16,28 @@ export function BeamForm() {
   const [span, setSpan] = useState("6");
   const [load, setLoad] = useState("10");
   const [erros, setErros] = useState<{ span?: string; load?: string }>({});
-  const [loading, setLoading] = useState(false);
-  const [engineResult, setEngineResult] = useState<EngineResult | null>(null);
+  const { resultado, carregando, demorando, calcular, limpar } = useCalculo();
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setEngineResult(null);
-
+  function handleSubmit() {
+    limpar();
     const vao = lerNumero(span);
     const carga = lerNumero(load);
     const novosErros = { span: erroDeMedida(vao), load: erroDeMedida(carga) };
     setErros(novosErros);
     if (vao === null || carga === null || novosErros.span || novosErros.load) return;
-    setLoading(true);
 
     const payload: BeamRequest = {
       span: { value: vao, unit: "m" },
       load: { value: carga, unit: "kN/m" },
     };
-
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8080";
-      const res = await fetch(`${apiUrl}/api/templates/beam`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      
-      if (!res.ok) {
-        if (data.warnings) {
-           setEngineResult(data);
-        } else {
-           // Fallback to error structure just in case backend fails unexpectedly
-           setEngineResult({
-             result: "Erro",
-             warnings: [{ code: "HTTP_ERROR", message: data.error || `Erro HTTP: ${res.status}`, severity: "ERROR" }]
-           });
-        }
-      } else {
-        setEngineResult(data);
-      }
-    } catch (err: any) {
-       setEngineResult({
-         result: "Erro",
-         warnings: [{ code: "NETWORK_ERROR", message: err.message || "Erro ao comunicar com o backend", severity: "ERROR" }]
-       });
-    } finally {
-      setLoading(false);
-    }
+    calcular("/api/templates/beam", payload);
   }
 
   return (
     <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-5xl mx-auto">
       <SectionHeader title="Engenharia Estrutural" subtitle="Viga Bi-apoiada (w)" />
 
+      <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
         <CardHeader>
           <h3 className="font-mono-code text-[var(--color-text-secondary)] text-[var(--font-size-small)] uppercase tracking-widest">Esquemático</h3>
@@ -81,11 +50,13 @@ export function BeamForm() {
           <Input label="Carga w (kN/m)" inputMode="decimal" value={load} error={erros.load} onChange={(e) => setLoad(e.target.value)} />
         </CardContent>
         <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
-          <Button variant="primary" onClick={handleSubmit} disabled={loading}>{loading ? "Calculando..." : "Calcular Viga"}</Button>
+          <Button type="submit" variant="primary" disabled={carregando}>{carregando ? "Calculando..." : "Calcular Viga"}</Button>
         </CardFooter>
       </Card>
+      </form>
 
-      {engineResult && <EngineResultView result={engineResult} />}
+      <Demora demorando={demorando} />
+      {resultado && <EngineResultView result={resultado} />}
     </div>
   );
 }

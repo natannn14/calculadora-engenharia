@@ -1,6 +1,8 @@
 import { useState } from "react";
-import type { EngineResult } from "../core/types/engine";
 import { EngineResultView } from "./engine/EngineResultView";
+import { Demora } from "./Demora";
+import { useCalculo } from "../api";
+import { lerNumero } from "../numero";
 import { Card, CardContent, CardHeader, CardFooter, Button, Input, Select, SectionHeader } from "./ui";
 
 type ComplexosTask = "add" | "sub" | "mul" | "div" | "to_polar" | "to_rect";
@@ -13,8 +15,8 @@ export function ComplexosForm() {
   const [imag2, setImag2] = useState("");
   const [modulo, setModulo] = useState("");
   const [argumento, setArgumento] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [engineResult, setEngineResult] = useState<EngineResult | null>(null);
+  const { resultado, carregando, demorando, calcular, limpar } = useCalculo();
+  const [erros, setErros] = useState<Record<string, string>>({});
 
   const taskOptions = [
     { value: "add", label: "Soma" },
@@ -25,63 +27,29 @@ export function ComplexosForm() {
     { value: "to_rect", label: "Converter para Retangular" },
   ];
 
-  async function handleSubmit() {
-    setLoading(true); setEngineResult(null);
+  function handleSubmit() {
+    limpar();
+    const campos: Record<string, string> =
+      task === "to_rect" ? { modulo, argumento }
+      : task === "to_polar" ? { real1, imag1 }
+      : { real1, imag1, real2, imag2 };
 
-    const payload: any = { operacao: task };
-    if (task === "to_rect") {
-      payload.modulo = parseFloat(modulo) || 0;
-      payload.argumento = parseFloat(argumento) || 0;
-    } else {
-      payload.real1 = parseFloat(real1) || 0;
-      payload.imag1 = parseFloat(imag1) || 0;
-      if (task !== "to_polar") {
-        payload.real2 = parseFloat(real2) || 0;
-        payload.imag2 = parseFloat(imag2) || 0;
-      }
+    const payload: Record<string, string | number> = { operacao: task };
+    const novosErros: Record<string, string> = {};
+    for (const [nome, texto] of Object.entries(campos)) {
+      const valor = lerNumero(texto);
+      if (valor === null) novosErros[nome] = "Preencha com um número.";
+      else payload[nome] = valor;
     }
-
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8080";
-      const res = await fetch(`${apiUrl}/api/complexos`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      
-      if (!res.ok) {
-        if (data.warnings) {
-           setEngineResult(data);
-        } else {
-           setEngineResult({
-             result: "Erro",
-             warnings: [{ code: "HTTP_ERROR", message: data.error || data.erro || `Erro HTTP: ${res.status}`, severity: "ERROR" }]
-           });
-        }
-      } else {
-        if (data.resultado !== undefined && data.result === undefined) {
-           setEngineResult({
-             result: data.resultado,
-             calculationSteps: data.passos ? data.passos.map((p: string, i: number) => ({ index: i+1, description: p })) : undefined
-           });
-        } else {
-           setEngineResult(data);
-        }
-      }
-    } catch (err: any) {
-      setEngineResult({
-        result: "Erro",
-        warnings: [{ code: "NETWORK_ERROR", message: err.message || "Erro ao comunicar com o backend", severity: "ERROR" }]
-      });
-    } finally {
-      setLoading(false);
-    }
+    setErros(novosErros);
+    if (Object.keys(novosErros).length === 0) calcular("/api/complexos", payload);
   }
 
   return (
     <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-4xl mx-auto tema-omnitrix">
       <SectionHeader title="Números Complexos" subtitle="Forma retangular e polar" />
 
+      <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
         <CardHeader>
           <Select label="Operação" value={task} onChange={e => setTask(e.target.value as ComplexosTask)} options={taskOptions} />
@@ -90,33 +58,35 @@ export function ComplexosForm() {
         <CardContent className="flex flex-col gap-[var(--spacing-md)]">
           {task === "to_rect" ? (
             <div className="grid grid-cols-2 gap-[var(--spacing-md)]">
-              <Input label="Módulo (R)" value={modulo} onChange={e => setModulo(e.target.value)} />
-              <Input label="Ângulo (°)" value={argumento} onChange={e => setArgumento(e.target.value)} />
+              <Input label="Módulo (R)" inputMode="text" error={erros.modulo} value={modulo} onChange={e => setModulo(e.target.value)} />
+              <Input label="Ângulo (°)" inputMode="text" error={erros.argumento} value={argumento} onChange={e => setArgumento(e.target.value)} />
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-[var(--spacing-md)] p-[var(--spacing-md)] border border-[var(--color-border)] rounded-[var(--radius-md)]">
-                <span className="col-span-2 font-label-caps text-[var(--color-text-secondary)]">Complexo 1</span>
-                <Input label="Real" value={real1} onChange={e => setReal1(e.target.value)} />
-                <Input label="Imaginário (i)" value={imag1} onChange={e => setImag1(e.target.value)} />
-              </div>
+              <fieldset className="grid grid-cols-2 gap-[var(--spacing-md)] p-[var(--spacing-md)] border border-[var(--color-border)] rounded-[var(--radius-md)]">
+                <legend className="px-1 text-[var(--color-text-secondary)]">Complexo 1</legend>
+                <Input label="Real" inputMode="text" error={erros.real1} value={real1} onChange={e => setReal1(e.target.value)} />
+                <Input label="Imaginário (i)" inputMode="text" error={erros.imag1} value={imag1} onChange={e => setImag1(e.target.value)} />
+              </fieldset>
               {task !== "to_polar" && (
-                <div className="grid grid-cols-2 gap-[var(--spacing-md)] p-[var(--spacing-md)] border border-[var(--color-border)] rounded-[var(--radius-md)]">
-                  <span className="col-span-2 font-label-caps text-[var(--color-text-secondary)]">Complexo 2</span>
-                  <Input label="Real" value={real2} onChange={e => setReal2(e.target.value)} />
-                  <Input label="Imaginário (i)" value={imag2} onChange={e => setImag2(e.target.value)} />
-                </div>
+                <fieldset className="grid grid-cols-2 gap-[var(--spacing-md)] p-[var(--spacing-md)] border border-[var(--color-border)] rounded-[var(--radius-md)]">
+                  <legend className="px-1 text-[var(--color-text-secondary)]">Complexo 2</legend>
+                  <Input label="Real" inputMode="text" error={erros.real2} value={real2} onChange={e => setReal2(e.target.value)} />
+                  <Input label="Imaginário (i)" inputMode="text" error={erros.imag2} value={imag2} onChange={e => setImag2(e.target.value)} />
+                </fieldset>
               )}
             </>
           )}
         </CardContent>
 
         <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
-          <Button variant="primary" onClick={handleSubmit} disabled={loading}>{loading ? "Computando..." : "Computar"}</Button>
+          <Button type="submit" variant="primary" disabled={carregando}>{carregando ? "Computando..." : "Computar"}</Button>
         </CardFooter>
       </Card>
+      </form>
 
-      {engineResult && <EngineResultView result={engineResult} />}
+      <Demora demorando={demorando} />
+      {resultado && <EngineResultView result={resultado} />}
     </div>
   );
 }

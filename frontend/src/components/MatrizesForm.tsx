@@ -1,6 +1,7 @@
 import { useState } from "react";
-import type { EngineResult } from "../core/types/engine";
 import { EngineResultView } from "./engine/EngineResultView";
+import { Demora } from "./Demora";
+import { useCalculo } from "../api";
 import { Card, CardContent, CardHeader, CardFooter, Button, Select, SectionHeader} from "./ui";
 
 type MatrizesTask = 
@@ -12,8 +13,7 @@ type MatrizesTask =
 
 export function MatrizesForm() {
   const [task, setTask] = useState<MatrizesTask>("somaMatriz");
-  const [loading, setLoading] = useState(false);
-  const [engineResult, setEngineResult] = useState<EngineResult | null>(null);
+  const { resultado, carregando, demorando, calcular, limpar } = useCalculo();
 
   // States for Matrix A
   const [rowsA, setRowsA] = useState(3);
@@ -67,57 +67,23 @@ export function MatrizesForm() {
     return formatted;
   }
 
-  async function handleSubmit() {
-    setLoading(true); setEngineResult(null);
-    const payload: any = { operacao: task };
+  function handleSubmit() {
+    const payload: Record<string, unknown> = { operacao: task };
     if (needsMatA) payload.matrizA = getActiveMatA();
     if (needsMatB) payload.matrizB = getActiveMatB();
     if (needsVecU) payload.vetorU = getActiveVecU();
     if (needsVecV) payload.vetorV = getActiveVecV();
-
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8080";
-      const res = await fetch(`${apiUrl}/api/matrizes/calcular`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      
-      if (!res.ok) {
-        if (data.warnings) {
-           setEngineResult(data);
-        } else {
-           setEngineResult({
-             result: "Erro",
-             warnings: [{ code: "HTTP_ERROR", message: data.error || data.erro || `Erro HTTP: ${res.status}`, severity: "ERROR" }]
-           });
-        }
-      } else {
-        if (data.resultado !== undefined && data.result === undefined) {
-           setEngineResult({
-             result: formatResult(String(data.resultado)),
-           });
-        } else {
-           setEngineResult(data);
-        }
-      }
-    } catch (err: any) {
-      setEngineResult({
-        result: "Erro",
-        warnings: [{ code: "NETWORK_ERROR", message: err.message || "Erro ao comunicar com o backend", severity: "ERROR" }]
-      });
-    } finally {
-      setLoading(false);
-    }
+    calcular("/api/matrizes/calcular", payload, ({ resultado }) => ({ result: formatResult(String(resultado)) }));
   }
 
   return (
     <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-4xl mx-auto tema-omnitrix">
       <SectionHeader title="Matrizes e Vetores" subtitle="Álgebra Linear" />
 
+      <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
         <CardHeader>
-          <Select label="Operação" value={task} onChange={e => setTask(e.target.value as MatrizesTask)} options={taskOptions} />
+          <Select label="Operação" value={task} onChange={e => { setTask(e.target.value as MatrizesTask); limpar(); }} options={taskOptions} />
         </CardHeader>
         
         <CardContent className="flex flex-col gap-[var(--spacing-md)]">
@@ -128,11 +94,13 @@ export function MatrizesForm() {
         </CardContent>
 
         <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
-          <Button variant="primary" onClick={handleSubmit} disabled={loading}>{loading ? "Computando..." : "Computar"}</Button>
+          <Button type="submit" variant="primary" disabled={carregando}>{carregando ? "Computando..." : "Computar"}</Button>
         </CardFooter>
       </Card>
+      </form>
 
-      {engineResult && <EngineResultView result={engineResult} />}
+      <Demora demorando={demorando} />
+      {resultado && <EngineResultView result={resultado} />}
     </div>
   );
 }
@@ -144,12 +112,12 @@ function MatrixInput({ label, rows, cols, onRowsChange, onColsChange, data, onDa
         <span className="font-label-caps text-[var(--color-text-primary)] text-sm uppercase tracking-widest">{label}</span>
         <div className="flex gap-[var(--spacing-sm)]">
           <div className="flex items-center gap-[var(--spacing-xs)]">
-            <label className="text-[10px] font-mono-code text-[var(--color-text-secondary)] uppercase">Linhas:</label>
-            <input type="number" min="1" max="10" value={rows} onChange={e => onRowsChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="w-12 h-8 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-center text-[var(--color-text-primary)] font-mono-data focus:border-[var(--color-primary)] outline-none" />
+            <span aria-hidden="true" className="text-[var(--color-text-secondary)]">Linhas:</span>
+            <input type="number" min="1" max="10" aria-label={`${label}, número de linhas`} value={rows} onChange={e => onRowsChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="w-12 h-8 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-center text-[var(--color-text-primary)] font-mono-data focus:border-[var(--color-primary)] outline-none" />
           </div>
           <div className="flex items-center gap-[var(--spacing-xs)]">
-            <label className="text-[10px] font-mono-code text-[var(--color-text-secondary)] uppercase">Colunas:</label>
-            <input type="number" min="1" max="10" value={cols} onChange={e => onColsChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="w-12 h-8 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-center text-[var(--color-text-primary)] font-mono-data focus:border-[var(--color-primary)] outline-none" />
+            <span aria-hidden="true" className="text-[var(--color-text-secondary)]">Colunas:</span>
+            <input type="number" min="1" max="10" aria-label={`${label}, número de colunas`} value={cols} onChange={e => onColsChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="w-12 h-8 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-center text-[var(--color-text-primary)] font-mono-data focus:border-[var(--color-primary)] outline-none" />
           </div>
         </div>
       </div>
@@ -158,7 +126,7 @@ function MatrixInput({ label, rows, cols, onRowsChange, onColsChange, data, onDa
           {Array(rows).fill(0).map((_, r) => (
             Array(cols).fill(0).map((_, c) => (
               <input
-                key={`${r}-${c}`} type="number" value={data[r][c] || ""}
+                key={`${r}-${c}`} type="number" aria-label={`${label}, linha ${r + 1}, coluna ${c + 1}`} value={data[r][c] || ""}
                 onChange={(e) => {
                   const val = parseFloat(e.target.value) || 0;
                   const newData = [...data];
@@ -184,8 +152,8 @@ function VectorInput({ label, size, onSizeChange, data, onDataChange, fixedSize 
         <span className="font-label-caps text-[var(--color-text-primary)] text-sm uppercase tracking-widest">{label}</span>
         {!fixedSize && (
           <div className="flex items-center gap-[var(--spacing-xs)]">
-            <label className="text-[10px] font-mono-code text-[var(--color-text-secondary)] uppercase">Tamanho:</label>
-            <input type="number" min="1" max="10" value={size} onChange={e => onSizeChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="w-12 h-8 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-center text-[var(--color-text-primary)] font-mono-data focus:border-[var(--color-primary)] outline-none" />
+            <span aria-hidden="true" className="text-[var(--color-text-secondary)]">Tamanho:</span>
+            <input type="number" min="1" max="10" aria-label={`${label}, tamanho`} value={size} onChange={e => onSizeChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="w-12 h-8 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-center text-[var(--color-text-primary)] font-mono-data focus:border-[var(--color-primary)] outline-none" />
           </div>
         )}
       </div>
@@ -193,7 +161,7 @@ function VectorInput({ label, size, onSizeChange, data, onDataChange, fixedSize 
         <div className="flex gap-[var(--spacing-xs)]">
           {Array(size).fill(0).map((_, i) => (
             <input
-              key={i} type="number" value={data[i] || ""}
+              key={i} type="number" aria-label={`${label}, posição ${i + 1}`} value={data[i] || ""}
               onChange={(e) => {
                 const val = parseFloat(e.target.value) || 0;
                 const newData = [...data]; newData[i] = val; onDataChange(newData);
