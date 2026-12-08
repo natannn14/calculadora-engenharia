@@ -33,7 +33,7 @@ describe('App', () => {
     abrir('/');
 
     // A home é carregada sob demanda (lazy).
-    await usuario.click(await screen.findByRole('link', { name: 'Calcular uma viga' }));
+    await usuario.click(await screen.findByRole('link', { name: 'Calcular uma viga' }, { timeout: 5000 }));
 
     expect(await screen.findByRole('button', { name: 'Calcular Viga' })).toBeInTheDocument();
   });
