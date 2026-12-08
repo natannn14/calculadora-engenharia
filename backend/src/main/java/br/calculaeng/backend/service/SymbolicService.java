@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,6 +51,16 @@ public class SymbolicService {
 
     private static void exigirSubintervalos(int n) {
         if (n <= 0) throw new IllegalArgumentException("O número de subintervalos precisa ser maior que zero");
+    }
+
+    /** No Symja a igualdade é "=="; "=" sozinho atribui um valor. */
+    private static String comoEquacao(String expr) {
+        return expr.replaceAll("(?<![=<>!:])=(?!=)", "==");
+    }
+
+    /** Número sem notação científica e sem truncar (o "%f" corta na sexta casa). */
+    private static String numero(double valor) {
+        return new BigDecimal(valor).round(new MathContext(15)).stripTrailingZeros().toPlainString();
     }
 
     private String normalize(String expr) {
@@ -93,9 +105,10 @@ public class SymbolicService {
                     break;
 
                 case "solve":
-                    String solveCmd = "Solve(" + exprStr + " == 0, " + req.getVariable() + ")";
-                    resultExpr = avaliador.avaliar(solveCmd);
-                    steps.add("Resolver " + exprStr + " == 0 para " + req.getVariable());
+                    // Quem já escreveu a equação (com = ou ==) não recebe um "== 0" a mais
+                    String equacao = exprStr.contains("=") ? comoEquacao(exprStr) : exprStr + " == 0";
+                    resultExpr = avaliador.avaliar("Solve(" + equacao + ", " + req.getVariable() + ")");
+                    steps.add("Resolver " + equacao + " para " + req.getVariable());
                     steps.add("Resultado: " + resultExpr);
                     break;
 
@@ -140,12 +153,12 @@ public class SymbolicService {
                     double h = (b - a) / n;
                     String varT = req.getVariable();
                     
-                    String trapCmd = String.format(java.util.Locale.US, "N(%f/2 * ((%s /. %s->%f) + 2 * Sum(%s /. %s->(%f + i*%f), {i, 1, %d}) + (%s /. %s->%f)))",
-                            h, exprStr, varT, a, exprStr, varT, a, h, n - 1, exprStr, varT, b);
+                    String trapCmd = String.format("N(%s/2 * ((%s /. %s->%s) + 2 * Sum(%s /. %s->(%s + i*%s), {i, 1, %d}) + (%s /. %s->%s)))",
+                            numero(h), exprStr, varT, numero(a), exprStr, varT, numero(a), numero(h), n - 1, exprStr, varT, numero(b));
                             
                     resultExpr = avaliador.avaliar(trapCmd);
                     steps.add(String.format("Integração Numérica (Regra do Trapézio) com n=%d subintervalos", n));
-                    steps.add(String.format("Limites: a = %f, b = %f", a, b));
+                    steps.add("Limites: a = " + numero(a) + ", b = " + numero(b));
                     steps.add("Resultado Aproximado: " + resultExpr);
                     break;
                     
@@ -158,12 +171,12 @@ public class SymbolicService {
                     double hs = (bs - as) / ns;
                     String varS = req.getVariable();
                     
-                    String simpCmd = String.format(java.util.Locale.US, "N(%f/3 * ((%s /. %s->%f) + 4 * Sum(%s /. %s->(%f + (2*i-1)*%f), {i, 1, %d}) + 2 * Sum(%s /. %s->(%f + 2*i*%f), {i, 1, %d}) + (%s /. %s->%f)))",
-                            hs, exprStr, varS, as, exprStr, varS, as, hs, ns / 2, exprStr, varS, as, hs, (ns / 2) - 1, exprStr, varS, bs);
+                    String simpCmd = String.format("N(%s/3 * ((%s /. %s->%s) + 4 * Sum(%s /. %s->(%s + (2*i-1)*%s), {i, 1, %d}) + 2 * Sum(%s /. %s->(%s + 2*i*%s), {i, 1, %d}) + (%s /. %s->%s)))",
+                            numero(hs), exprStr, varS, numero(as), exprStr, varS, numero(as), numero(hs), ns / 2, exprStr, varS, numero(as), numero(hs), (ns / 2) - 1, exprStr, varS, numero(bs));
                             
                     resultExpr = avaliador.avaliar(simpCmd);
                     steps.add(String.format("Integração Numérica (Regra de Simpson 1/3) com n=%d subintervalos", ns));
-                    steps.add(String.format("Limites: a = %f, b = %f", as, bs));
+                    steps.add("Limites: a = " + numero(as) + ", b = " + numero(bs));
                     steps.add("Resultado Aproximado: " + resultExpr);
                     break;
 
@@ -193,7 +206,7 @@ public class SymbolicService {
 
                 case "solve_system":
                     // Exemplo: exprStr = "{x+y==10, x-y==2}" and req.getVariable() = "{x,y}"
-                    String solveSysCmd = "Solve(" + exprStr + ", " + req.getVariable() + ")";
+                    String solveSysCmd = "Solve(" + comoEquacao(exprStr) + ", " + req.getVariable() + ")";
                     resultExpr = avaliador.avaliar(solveSysCmd);
                     steps.add("Resolver sistema: " + exprStr + " para as variáveis " + req.getVariable());
                     steps.add("Resultado (estruturado via Symja): " + resultExpr);

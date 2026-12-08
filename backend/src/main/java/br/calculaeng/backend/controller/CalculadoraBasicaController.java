@@ -19,8 +19,7 @@ public class CalculadoraBasicaController {
     public ResponseEntity<?> calcular(@Valid @RequestBody CalculadoraBasicaRequest req) {
         try {
             String operacao = req.getOperacao();
-            double a = req.getA() != null ? req.getA() : 0.0;
-            double b = req.getB() != null ? req.getB() : 0.0;
+            double a = exigirValor(req.getA(), "A");
             
             // operations with 1 argument
             if ("raizQuadrada".equals(operacao)) return ok(service.raizQuadrada(a));
@@ -31,6 +30,7 @@ public class CalculadoraBasicaController {
             if ("inverso".equals(operacao)) return ok(service.inverso(a));
             if ("absoluto".equals(operacao)) return ok(service.absoluto(a));
 
+            double b = exigirValor(req.getB(), "B");
             switch (operacao) {
                 case "somar": return ok(service.somar(a, b));
                 case "subtrair": return ok(service.subtrair(a, b));
@@ -46,6 +46,11 @@ public class CalculadoraBasicaController {
             // Só erros esperados de cálculo; as mensagens vêm do próprio serviço.
             return ResponseEntity.badRequest().body(Map.of("erro", e.getMessage()));
         }
+    }
+
+    private static double exigirValor(Double valor, String nome) {
+        if (valor == null) throw new ArithmeticException("Informe o valor " + nome);
+        return valor;
     }
 
     private ResponseEntity<Map<String, Double>> ok(double resultado) {

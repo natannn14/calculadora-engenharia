@@ -48,7 +48,7 @@ export function SymbolicForm() {
     { value: "derive", label: "Derivar" },
     { value: "integrate", label: "Integrar (indefinida)" },
     { value: "simplify", label: "Simplificar" },
-    { value: "solve", label: "Resolver (== 0)" },
+    { value: "solve", label: "Resolver equação" },
     { value: "expand", label: "Expandir Polinômio" },
     { value: "factor", label: "Fatorar Expressão" },
     { value: "limit", label: "Calcular Limite (x→0)" },

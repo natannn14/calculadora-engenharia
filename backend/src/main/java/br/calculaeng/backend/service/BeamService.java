@@ -17,14 +17,18 @@ public class BeamService {
         String spanUnit = req.getSpan().getUnit() != null ? req.getSpan().getUnit() : "m";
         String loadUnit = req.getLoad().getUnit() != null ? req.getLoad().getUnit() : "kN/m";
 
-        if (L <= 0) throw new IllegalArgumentException("O vão (L) deve ser positivo.");
-        if (w <= 0) throw new IllegalArgumentException("A carga (w) deve ser positiva.");
+        // !(x > 0) também recusa NaN, que o JSON aceita como texto
+        if (!(L > 0)) throw new IllegalArgumentException("O vão (L) deve ser positivo.");
+        if (!(w > 0)) throw new IllegalArgumentException("A carga (w) deve ser positiva.");
 
         double W = w * L;
         double RA = W / 2.0;
         double RB = W / 2.0;
         double Mmax = w * L * L / 8.0;
         double Vmax = RA;
+        if (!Double.isFinite(W) || !Double.isFinite(Mmax)) {
+            throw new IllegalArgumentException("Valores grandes demais para calcular.");
+        }
 
         String forceUnit = loadUnit.replace("/m", "").replace("/ft", "");
         String momentUnit = forceUnit + "·" + spanUnit;

@@ -14,12 +14,17 @@ public class ComplexosService {
         ComplexosResponse resp = new ComplexosResponse();
         List<String> passos = new ArrayList<>();
 
-        double r1 = req.getReal1() != null ? req.getReal1() : 0.0;
-        double i1 = req.getImag1() != null ? req.getImag1() : 0.0;
-        double r2 = req.getReal2() != null ? req.getReal2() : 0.0;
-        double i2 = req.getImag2() != null ? req.getImag2() : 0.0;
-        double mod = req.getModulo() != null ? req.getModulo() : 0.0;
-        double arg = req.getArgumento() != null ? req.getArgumento() : 0.0; // degrees
+        String op = req.getOperacao();
+        boolean paraRetangular = "to_rect".equals(op);
+        boolean doisNumeros = List.of("add", "sub", "mul", "div").contains(op);
+        boolean usaZ1 = doisNumeros || "to_polar".equals(op);
+
+        double r1 = valor(req.getReal1(), usaZ1, "parte real de Z1");
+        double i1 = valor(req.getImag1(), usaZ1, "parte imaginária de Z1");
+        double r2 = valor(req.getReal2(), doisNumeros, "parte real de Z2");
+        double i2 = valor(req.getImag2(), doisNumeros, "parte imaginária de Z2");
+        double mod = valor(req.getModulo(), paraRetangular, "módulo");
+        double arg = valor(req.getArgumento(), paraRetangular, "ângulo"); // graus
 
         String res = "";
         String details = "";
@@ -83,6 +88,11 @@ public class ComplexosService {
         resp.setDetalhes(details);
         resp.setPassos(passos);
         return resp;
+    }
+
+    private static double valor(Double informado, boolean obrigatorio, String nome) {
+        if (informado == null && obrigatorio) throw new IllegalArgumentException("Informe: " + nome);
+        return informado != null ? informado : 0.0;
     }
 
     private String formatComplex(double r, double i) {

@@ -9,17 +9,23 @@ import java.util.stream.Collectors;
 @Service
 public class MatrizesService {
 
+    /** O mesmo limite da tela; matrizes muito grandes prenderiam o servidor. */
+    private static final int TAMANHO_MAXIMO = 10;
+
     private static void exigir(boolean condicao, String mensagem) {
         if (!condicao) throw new IllegalArgumentException(mensagem);
     }
 
     private static void validarVetor(List<Double> v, String nome) {
         exigir(v != null && !v.isEmpty(), nome + " não foi informado");
+        exigir(v.size() <= TAMANHO_MAXIMO, "O limite é de 10 posições");
         exigir(v.stream().allMatch(x -> x != null && Double.isFinite(x)), nome + " tem valores vazios ou inválidos");
     }
 
     private static void validarMatriz(List<List<Double>> m, String nome) {
         exigir(m != null && !m.isEmpty(), nome + " não foi informada");
+        exigir(m.size() <= TAMANHO_MAXIMO && m.stream().allMatch(l -> l == null || l.size() <= TAMANHO_MAXIMO),
+                "O limite é de 10 linhas e 10 colunas");
         for (List<Double> linha : m) {
             validarVetor(linha, nome);
             exigir(linha.size() == m.get(0).size(), nome + " tem linhas de tamanhos diferentes");

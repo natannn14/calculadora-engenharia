@@ -16,7 +16,7 @@ export function AlgebraForm() {
   const [erro, setErro] = useState("");
 
   const taskOptions = [
-    { value: "solve", label: "Resolver Equação (== 0)" },
+    { value: "solve", label: "Resolver Equação" },
     { value: "solve_system", label: "Resolver Sistema Linear" },
     { value: "mdc", label: "Máximo Divisor Comum (MDC)" },
     { value: "mmc", label: "Mínimo Múltiplo Comum (MMC)" },

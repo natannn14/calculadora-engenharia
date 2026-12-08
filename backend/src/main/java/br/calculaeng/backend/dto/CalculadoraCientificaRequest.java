@@ -7,7 +7,7 @@ public class CalculadoraCientificaRequest {
     @NotBlank(message = "A operação não pode estar vazia")
     private String operacao;
 
-    private Double a = 0.0;
+    private Double a;
     private Double base = 10.0;
     private Boolean isGraus = true;
 

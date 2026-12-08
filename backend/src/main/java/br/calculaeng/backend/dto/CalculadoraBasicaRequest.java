@@ -7,8 +7,8 @@ public class CalculadoraBasicaRequest {
     @NotBlank(message = "A operação não pode estar vazia")
     private String operacao;
 
-    private Double a = 0.0;
-    private Double b = 0.0;
+    private Double a;
+    private Double b;
 
     public String getOperacao() {
         return operacao;
