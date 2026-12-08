@@ -77,8 +77,8 @@ export function MatrizesForm() {
   }
 
   return (
-    <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-4xl mx-auto tema-omnitrix">
-      <SectionHeader title="Matrizes e Vetores" subtitle="Álgebra Linear" />
+    <div className="flex flex-col gap-4">
+      <SectionHeader title="Matrizes e vetores" subtitle="Operações com matrizes e vetores de até 10 posições." />
 
       <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
@@ -86,15 +86,15 @@ export function MatrizesForm() {
           <Select label="Operação" value={task} onChange={e => { setTask(e.target.value as MatrizesTask); limpar(); }} options={taskOptions} />
         </CardHeader>
         
-        <CardContent className="flex flex-col gap-[var(--spacing-md)]">
+        <CardContent className="flex flex-col gap-4">
           {needsMatA && <MatrixInput label="Matriz A" rows={rowsA} cols={colsA} onRowsChange={setRowsA} onColsChange={setColsA} data={matA} onDataChange={setMatA} />}
           {needsMatB && <MatrixInput label="Matriz B" rows={rowsB} cols={colsB} onRowsChange={setRowsB} onColsChange={setColsB} data={matB} onDataChange={setMatB} />}
           {needsVecU && <VectorInput label="Vetor u" size={sizeU} onSizeChange={setSizeU} data={vecU} onDataChange={setVecU} />}
           {needsVecV && <VectorInput label={task === "resolverSistema" ? "Vetor B (Resultado)" : "Vetor v"} size={task === "resolverSistema" ? rowsA : sizeV} onSizeChange={task === "resolverSistema" ? () => {} : setSizeV} data={vecV} onDataChange={setVecV} fixedSize={task === "resolverSistema"} />}
         </CardContent>
 
-        <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
-          <Button type="submit" variant="primary" disabled={carregando}>{carregando ? "Computando..." : "Computar"}</Button>
+        <CardFooter>
+          <Button type="submit" variant="primary" disabled={carregando}>{carregando ? "Calculando..." : "Calcular"}</Button>
         </CardFooter>
       </Card>
       </form>
@@ -107,22 +107,22 @@ export function MatrizesForm() {
 
 function MatrixInput({ label, rows, cols, onRowsChange, onColsChange, data, onDataChange }: any) {
   return (
-    <div className="flex flex-col gap-[var(--spacing-sm)] p-[var(--spacing-md)] bg-[var(--color-surface-elevated)] border border-[var(--color-border)] rounded-[var(--radius-md)]">
-      <div className="flex items-center justify-between border-b border-[var(--color-border)]/30 pb-2">
-        <span className="font-label-caps text-[var(--color-text-primary)] text-sm uppercase tracking-widest">{label}</span>
-        <div className="flex gap-[var(--spacing-sm)]">
-          <div className="flex items-center gap-[var(--spacing-xs)]">
-            <span aria-hidden="true" className="text-[var(--color-text-secondary)]">Linhas:</span>
-            <input type="number" min="1" max="10" aria-label={`${label}, número de linhas`} value={rows} onChange={e => onRowsChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="w-12 h-8 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-center text-[var(--color-text-primary)] font-mono-data focus:border-[var(--color-primary)] outline-none" />
+    <div className="grupo flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--borda)] pb-2">
+        <span className="rotulo">{label}</span>
+        <div className="flex flex-wrap gap-2">
+          <div className="flex items-center gap-1">
+            <span aria-hidden="true" className="text-[var(--suave)]">Linhas:</span>
+            <input type="number" min="1" max="10" aria-label={`${label}, número de linhas`} value={rows} onChange={e => onRowsChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="celula" />
           </div>
-          <div className="flex items-center gap-[var(--spacing-xs)]">
-            <span aria-hidden="true" className="text-[var(--color-text-secondary)]">Colunas:</span>
-            <input type="number" min="1" max="10" aria-label={`${label}, número de colunas`} value={cols} onChange={e => onColsChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="w-12 h-8 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-center text-[var(--color-text-primary)] font-mono-data focus:border-[var(--color-primary)] outline-none" />
+          <div className="flex items-center gap-1">
+            <span aria-hidden="true" className="text-[var(--suave)]">Colunas:</span>
+            <input type="number" min="1" max="10" aria-label={`${label}, número de colunas`} value={cols} onChange={e => onColsChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="celula" />
           </div>
         </div>
       </div>
-      <div className="overflow-x-auto custom-scrollbar mt-2">
-        <div className="grid gap-[var(--spacing-xs)]" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      <div className="overflow-x-auto p-1 mt-1">
+        <div className="grid gap-1 w-max" style={{ gridTemplateColumns: `repeat(${cols}, 4rem)` }}>
           {Array(rows).fill(0).map((_, r) => (
             Array(cols).fill(0).map((_, c) => (
               <input
@@ -134,7 +134,7 @@ function MatrixInput({ label, rows, cols, onRowsChange, onColsChange, data, onDa
                   newData[r][c] = val;
                   onDataChange(newData);
                 }}
-                className="w-16 h-10 text-center bg-[var(--color-bg)] border border-[var(--color-border)] rounded font-mono-data text-sm text-[var(--color-text-primary)] focus:border-[var(--color-primary)] outline-none"
+                className="celula"
                 placeholder="0"
               />
             ))
@@ -147,18 +147,18 @@ function MatrixInput({ label, rows, cols, onRowsChange, onColsChange, data, onDa
 
 function VectorInput({ label, size, onSizeChange, data, onDataChange, fixedSize }: any) {
   return (
-    <div className="flex flex-col gap-[var(--spacing-sm)] p-[var(--spacing-md)] bg-[var(--color-surface-elevated)] border border-[var(--color-border)] rounded-[var(--radius-md)]">
-      <div className="flex items-center justify-between border-b border-[var(--color-border)]/30 pb-2">
-        <span className="font-label-caps text-[var(--color-text-primary)] text-sm uppercase tracking-widest">{label}</span>
+    <div className="grupo flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--borda)] pb-2">
+        <span className="rotulo">{label}</span>
         {!fixedSize && (
-          <div className="flex items-center gap-[var(--spacing-xs)]">
-            <span aria-hidden="true" className="text-[var(--color-text-secondary)]">Tamanho:</span>
-            <input type="number" min="1" max="10" aria-label={`${label}, tamanho`} value={size} onChange={e => onSizeChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="w-12 h-8 bg-[var(--color-bg)] border border-[var(--color-border)] rounded text-center text-[var(--color-text-primary)] font-mono-data focus:border-[var(--color-primary)] outline-none" />
+          <div className="flex items-center gap-1">
+            <span aria-hidden="true" className="text-[var(--suave)]">Tamanho:</span>
+            <input type="number" min="1" max="10" aria-label={`${label}, tamanho`} value={size} onChange={e => onSizeChange(Math.max(1, Math.min(10, parseInt(e.target.value) || 1)))} className="celula" />
           </div>
         )}
       </div>
-      <div className="overflow-x-auto custom-scrollbar mt-2">
-        <div className="flex gap-[var(--spacing-xs)]">
+      <div className="overflow-x-auto p-1 mt-1">
+        <div className="flex gap-1">
           {Array(size).fill(0).map((_, i) => (
             <input
               key={i} type="number" aria-label={`${label}, posição ${i + 1}`} value={data[i] || ""}
@@ -166,7 +166,7 @@ function VectorInput({ label, size, onSizeChange, data, onDataChange, fixedSize 
                 const val = parseFloat(e.target.value) || 0;
                 const newData = [...data]; newData[i] = val; onDataChange(newData);
               }}
-              className="w-16 h-10 text-center bg-[var(--color-bg)] border border-[var(--color-border)] rounded font-mono-data text-sm text-[var(--color-text-primary)] focus:border-[var(--color-primary)] outline-none"
+              className="celula"
               placeholder="0"
             />
           ))}

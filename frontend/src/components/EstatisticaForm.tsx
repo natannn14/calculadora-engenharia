@@ -102,8 +102,8 @@ export function EstatisticaForm() {
   }
 
   return (
-    <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-4xl mx-auto tema-omnitrix">
-      <SectionHeader title="Estatística e Probabilidade" subtitle="Módulo: Estatística" />
+    <div className="flex flex-col gap-4">
+      <SectionHeader title="Estatística" subtitle="Média, desvio, distribuições, combinatória e regressão linear." />
 
       <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
@@ -116,7 +116,7 @@ export function EstatisticaForm() {
           />
         </CardHeader>
         
-        <CardContent className="flex flex-col gap-[var(--spacing-md)]">
+        <CardContent className="flex flex-col gap-4">
           {needsDados && (
             <Input 
               label="Conjunto de Dados (separe por vírgula, ou por ponto e vírgula se usar vírgula decimal)" 
@@ -128,7 +128,7 @@ export function EstatisticaForm() {
           )}
 
           {needsNormal && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--spacing-md)]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Input label="Média (μ)" inputMode="text" value={normMedia} error={erros.normMedia} onChange={e => setNormMedia(e.target.value)} />
               <Input label="Desvio (σ)" inputMode="text" value={normDesvio} error={erros.normDesvio} onChange={e => setNormDesvio(e.target.value)} />
               <Input label="Valor (x)" inputMode="text" value={normX} error={erros.normX} onChange={e => setNormX(e.target.value)} />
@@ -136,7 +136,7 @@ export function EstatisticaForm() {
           )}
 
           {(needsBinomial || needsCombinatoria) && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-[var(--spacing-md)]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Input label="N (Total)" inputMode="numeric" value={binN} error={erros.binN} onChange={e => setBinN(e.target.value)} />
               <Input label="K (Sucessos/Escolhas)" inputMode="numeric" value={binK} error={erros.binK} onChange={e => setBinK(e.target.value)} />
               {needsBinomial && (
@@ -146,14 +146,14 @@ export function EstatisticaForm() {
           )}
 
           {needsRegressao && (
-            <div className="flex flex-col gap-[var(--spacing-md)]">
+            <div className="flex flex-col gap-4">
               <Input label="Valores de X" error={erros.xDados} value={xDados} onChange={e => setXDados(e.target.value)} />
               <Input label="Valores de Y" error={erros.yDados} value={yDados} onChange={e => setYDados(e.target.value)} />
             </div>
           )}
         </CardContent>
         
-        <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
+        <CardFooter>
           <Button type="button" variant="secondary" onClick={() => { setDados(""); setXDados(""); setYDados(""); limpar(); }}>
             Limpar
           </Button>

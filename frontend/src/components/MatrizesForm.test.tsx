@@ -9,7 +9,7 @@ async function calcular(resultado: string) {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ resultado }))));
   const usuario = userEvent.setup();
   render(<MatrizesForm />);
-  await usuario.click(screen.getByRole('button', { name: 'Computar' }));
+  await usuario.click(screen.getByRole('button', { name: 'Calcular' }));
 }
 
 describe('MatrizesForm', () => {

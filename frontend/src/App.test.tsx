@@ -35,8 +35,8 @@ describe('App', () => {
     // A home é carregada sob demanda (lazy).
     await usuario.click(await screen.findByRole('link', { name: 'Calcular uma viga' }, { timeout: 5000 }));
 
-    expect(await screen.findByRole('button', { name: 'Calcular Viga' })).toBeInTheDocument();
-  });
+    expect(await screen.findByRole('button', { name: 'Calcular viga' }, { timeout: 5000 })).toBeInTheDocument();
+  }, 20_000); // duas telas carregadas sob demanda, com os outros testes rodando em paralelo
 
   it('a home aponta para o código no GitHub', async () => {
     abrir('/');

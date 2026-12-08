@@ -49,8 +49,8 @@ export function CientificoForm() {
   }
 
   return (
-    <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-4xl mx-auto tema-omnitrix">
-      <SectionHeader title="Calculadora Científica" subtitle="Módulo: Funções Transcendentes" />
+    <div className="flex flex-col gap-4">
+      <SectionHeader title="Calculadora científica" subtitle="Trigonometria, logaritmos, exponencial e constantes." />
 
       <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
@@ -63,7 +63,7 @@ export function CientificoForm() {
           />
         </CardHeader>
         
-        <CardContent className="flex flex-col gap-[var(--spacing-md)]">
+        <CardContent className="flex flex-col gap-4">
           {!isConstant && (
             <Input 
               label={recebeAngulo ? "Ângulo" : "Valor"}
@@ -76,7 +76,7 @@ export function CientificoForm() {
 
           {needsAngleToggle && (
             <fieldset className="flex items-center gap-4 mt-2">
-              <legend className="mb-1 text-[var(--color-text-secondary)]">
+              <legend className="mb-1 text-[var(--suave)]">
                 {recebeAngulo ? "Unidade do ângulo" : "Unidade do resultado"}
               </legend>
               {[["Graus", true], ["Radianos", false]].map(([rotulo, graus]) => (
@@ -99,7 +99,7 @@ export function CientificoForm() {
           )}
         </CardContent>
         
-        <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
+        <CardFooter>
           <Button type="button" variant="secondary" onClick={() => { setVal("0"); setBase("10"); limpar(); }}>
             Limpar
           </Button>

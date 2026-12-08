@@ -40,13 +40,13 @@ export function AlgebraForm() {
   }
 
   return (
-    <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-4xl mx-auto tema-omnitrix">
-      <SectionHeader title="Álgebra e Equações" subtitle="Módulo: Álgebra" />
+    <div className="flex flex-col gap-4">
+      <SectionHeader title="Álgebra" subtitle="Resolva equações e sistemas, calcule MDC e MMC e converta frações." />
 
       <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
         <CardHeader>
-          <div className="flex flex-col sm:flex-row w-full gap-[var(--spacing-md)]">
+          <div className="flex flex-col sm:flex-row w-full gap-4">
             <div className="flex-1">
               <Select 
                 label="Tarefa" 
@@ -67,9 +67,8 @@ export function AlgebraForm() {
         </CardHeader>
         
         <CardContent>
-          <div className="relative">
+          <div className="caixa">
             <textarea
-              className="w-full bg-[var(--color-bg)] border border-[var(--color-border-strong)] rounded-[var(--radius-md)] p-[var(--spacing-md)] resize-none outline-none font-mono-data text-[var(--font-size-h2)] text-[var(--color-primary)] placeholder-[var(--color-text-muted)] min-h-[120px] focus:border-[var(--color-primary)] focus:shadow-[inset_0_2px_4px_rgba(0,0,0,0.2),_0_0_0_1px_var(--color-primary)] transition-all"
               value={expr}
               onChange={(e) => setExpr(e.target.value)}
               placeholder={
@@ -88,19 +87,19 @@ export function AlgebraForm() {
             />
           </div>
           
-          {erro && <p role="alert" className="text-[var(--color-danger)] mt-2">{erro}</p>}
+          {erro && <p role="alert" className="erro-campo mt-2">{erro}</p>}
 
-          <div className="mt-[var(--spacing-md)]">
+          <div className="mt-4">
             <SymbolicKeyboard onInsert={handleInsert} onBackspace={handleBackspace} />
           </div>
         </CardContent>
         
-        <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
+        <CardFooter>
           <Button type="button" variant="secondary" onClick={() => { setExpr(""); limpar(); }}>
             Limpar
           </Button>
           <Button type="submit" variant="primary" disabled={carregando}>
-            {carregando ? "Computando..." : "Computar"}
+            {carregando ? "Calculando..." : "Calcular"}
           </Button>
         </CardFooter>
       </Card>

@@ -46,8 +46,8 @@ export function ComplexosForm() {
   }
 
   return (
-    <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-4xl mx-auto tema-omnitrix">
-      <SectionHeader title="Números Complexos" subtitle="Forma retangular e polar" />
+    <div className="flex flex-col gap-4">
+      <SectionHeader title="Números complexos" subtitle="Operações e conversão entre as formas retangular e polar." />
 
       <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
@@ -55,22 +55,22 @@ export function ComplexosForm() {
           <Select label="Operação" value={task} onChange={e => setTask(e.target.value as ComplexosTask)} options={taskOptions} />
         </CardHeader>
         
-        <CardContent className="flex flex-col gap-[var(--spacing-md)]">
+        <CardContent className="flex flex-col gap-4">
           {task === "to_rect" ? (
-            <div className="grid grid-cols-2 gap-[var(--spacing-md)]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input label="Módulo (R)" inputMode="text" error={erros.modulo} value={modulo} onChange={e => setModulo(e.target.value)} />
               <Input label="Ângulo (°)" inputMode="text" error={erros.argumento} value={argumento} onChange={e => setArgumento(e.target.value)} />
             </div>
           ) : (
             <>
-              <fieldset className="grid grid-cols-2 gap-[var(--spacing-md)] p-[var(--spacing-md)] border border-[var(--color-border)] rounded-[var(--radius-md)]">
-                <legend className="px-1 text-[var(--color-text-secondary)]">Complexo 1</legend>
+              <fieldset className="grupo grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <legend className="px-1 text-[var(--suave)]">Complexo 1</legend>
                 <Input label="Real" inputMode="text" error={erros.real1} value={real1} onChange={e => setReal1(e.target.value)} />
                 <Input label="Imaginário (i)" inputMode="text" error={erros.imag1} value={imag1} onChange={e => setImag1(e.target.value)} />
               </fieldset>
               {task !== "to_polar" && (
-                <fieldset className="grid grid-cols-2 gap-[var(--spacing-md)] p-[var(--spacing-md)] border border-[var(--color-border)] rounded-[var(--radius-md)]">
-                  <legend className="px-1 text-[var(--color-text-secondary)]">Complexo 2</legend>
+                <fieldset className="grupo grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <legend className="px-1 text-[var(--suave)]">Complexo 2</legend>
                   <Input label="Real" inputMode="text" error={erros.real2} value={real2} onChange={e => setReal2(e.target.value)} />
                   <Input label="Imaginário (i)" inputMode="text" error={erros.imag2} value={imag2} onChange={e => setImag2(e.target.value)} />
                 </fieldset>
@@ -79,8 +79,8 @@ export function ComplexosForm() {
           )}
         </CardContent>
 
-        <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
-          <Button type="submit" variant="primary" disabled={carregando}>{carregando ? "Computando..." : "Computar"}</Button>
+        <CardFooter>
+          <Button type="submit" variant="primary" disabled={carregando}>{carregando ? "Calculando..." : "Calcular"}</Button>
         </CardFooter>
       </Card>
       </form>

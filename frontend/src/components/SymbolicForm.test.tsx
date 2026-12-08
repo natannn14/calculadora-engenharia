@@ -23,10 +23,9 @@ describe('SymbolicForm', () => {
     const usuario = userEvent.setup();
     render(<SymbolicForm />);
 
-    await usuario.click(screen.getByRole('button', { name: 'Computar' }));
+    await usuario.click(screen.getByRole('button', { name: 'Calcular' }));
 
     expect(await screen.findByText('2*x')).toBeInTheDocument();
-    await usuario.click(screen.getByRole('button', { name: /Passo a Passo/ }));
     expect(screen.getByText('Derivar x^2 em relação a x')).toBeInTheDocument();
     expect(fetchFalso.mock.calls[0][0]).toMatch(/\/api\/symbolic$/);
   });
@@ -39,7 +38,7 @@ describe('SymbolicForm', () => {
     const usuario = userEvent.setup();
     render(<SymbolicForm />);
 
-    await usuario.click(screen.getByRole('button', { name: 'Computar' }));
+    await usuario.click(screen.getByRole('button', { name: 'Calcular' }));
 
     expect(await screen.findByText('Tarefa desconhecida: x')).toBeInTheDocument();
   });
@@ -53,5 +52,14 @@ describe('SymbolicForm', () => {
 
     expect(screen.getByPlaceholderText('Digite a expressão...')).toHaveValue('log10(');
     expect(screen.getByText(/O botão log usa base 10/)).toBeInTheDocument();
+  });
+
+  it('as teclas que trocam a tarefa mudam a tarefa escolhida', async () => {
+    const usuario = userEvent.setup();
+    render(<SymbolicForm />);
+
+    await usuario.click(screen.getByRole('button', { name: 'Fatorar' }));
+
+    expect(screen.getByLabelText('Tarefa')).toHaveValue('factor');
   });
 });

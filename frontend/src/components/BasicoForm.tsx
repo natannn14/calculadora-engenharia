@@ -37,8 +37,8 @@ export function BasicoForm() {
   }
 
   return (
-    <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-4xl mx-auto tema-omnitrix">
-      <SectionHeader title="Matemática Básica" subtitle="Módulo: Aritmética" />
+    <div className="flex flex-col gap-4">
+      <SectionHeader title="Calculadora básica" subtitle="Soma, subtração, multiplicação, divisão, potência, raiz, fatorial e porcentagem." />
 
       <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
@@ -51,7 +51,7 @@ export function BasicoForm() {
           />
         </CardHeader>
         
-        <CardContent className="flex flex-col gap-[var(--spacing-md)]">
+        <CardContent className="flex flex-col gap-4">
           <Input 
             label="Valor A" 
             inputMode="text"
@@ -70,7 +70,7 @@ export function BasicoForm() {
           )}
         </CardContent>
         
-        <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
+        <CardFooter>
           <Button type="button" variant="secondary" onClick={() => { setValA("0"); setValB("0"); limpar(); }}>
             Limpar
           </Button>

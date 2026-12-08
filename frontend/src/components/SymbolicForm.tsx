@@ -17,10 +17,7 @@ export function SymbolicForm() {
   const { resultado, carregando, demorando, calcular, limpar } = useCalculo();
   const [erro, setErro] = useState("");
 
-  function handleInsert(text: string, newTask?: SymbolicTask) {
-    if (newTask) { setTask(newTask); return; }
-    setExpr((prev) => prev + text);
-  }
+  function handleInsert(text: string) { setExpr((prev) => prev + text); }
   function handleBackspace() { setExpr((prev) => prev.slice(0, -1)); }
 
   function handleSubmit() {
@@ -59,26 +56,25 @@ export function SymbolicForm() {
   ];
 
   return (
-    <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-5xl mx-auto tema-omnitrix">
-      <SectionHeader title="Cálculo Diferencial e Integral" subtitle="Derivadas, integrais e limites" />
+    <div className="flex flex-col gap-4">
+      <SectionHeader title="Cálculo" subtitle="Derivadas, integrais, limites e simplificação de expressões." />
 
       <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
         <CardHeader>
-          <div className="flex flex-col md:flex-row w-full gap-[var(--spacing-md)]">
+          <div className="flex flex-col md:flex-row w-full gap-4">
             <div className="flex-1">
               <Select label="Tarefa" value={task} onChange={e => setTask(e.target.value as SymbolicTask)} options={taskOptions} />
             </div>
             <div className="w-full md:w-32">
-              <Input label="Var" value={variable} onChange={e => setVariable(e.target.value)} />
+              <Input label="Variável" value={variable} onChange={e => setVariable(e.target.value)} />
             </div>
           </div>
         </CardHeader>
         
         <CardContent>
-          <div className="relative mb-[var(--spacing-md)]">
+          <div className="caixa mb-4">
             <textarea
-              className="w-full bg-[var(--color-bg)] border border-[var(--color-border-strong)] rounded-[var(--radius-md)] p-[var(--spacing-md)] resize-none outline-none font-mono-data text-[var(--font-size-h2)] text-[var(--color-primary)] placeholder-[var(--color-text-muted)] min-h-[120px] focus:border-[var(--color-primary)] focus:shadow-[inset_0_2px_4px_rgba(0,0,0,0.2),_0_0_0_1px_var(--color-primary)] transition-all"
               value={expr}
               onChange={(e) => setExpr(e.target.value)}
               placeholder="Digite a expressão..."
@@ -94,21 +90,21 @@ export function SymbolicForm() {
           </div>
 
           {(task === "integral_trapezio" || task === "integral_simpson") && (
-            <div className="grid grid-cols-3 gap-[var(--spacing-md)] mb-[var(--spacing-md)]">
-              <Input label="L. Inf." value={lowerLimit} onChange={e => setLowerLimit(e.target.value)} />
-              <Input label="L. Sup." value={upperLimit} onChange={e => setUpperLimit(e.target.value)} />
-              <Input label="N" value={subintervals} onChange={e => setSubintervals(e.target.value)} />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+              <Input label="Limite inferior" value={lowerLimit} onChange={e => setLowerLimit(e.target.value)} />
+              <Input label="Limite superior" value={upperLimit} onChange={e => setUpperLimit(e.target.value)} />
+              <Input label="Subintervalos" value={subintervals} onChange={e => setSubintervals(e.target.value)} />
             </div>
           )}
 
-          {erro && <p role="alert" className="text-[var(--color-danger)] mb-2">{erro}</p>}
+          {erro && <p role="alert" className="erro-campo mb-2">{erro}</p>}
 
-          <SymbolicKeyboard onInsert={handleInsert} onBackspace={handleBackspace} />
+          <SymbolicKeyboard onInsert={handleInsert} onBackspace={handleBackspace} onTask={setTask} />
         </CardContent>
 
-        <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
+        <CardFooter>
           <Button type="button" variant="secondary" onClick={() => { setExpr(""); limpar(); }}>Limpar</Button>
-          <Button type="submit" variant="primary" disabled={carregando}>{carregando ? "Computando..." : "Computar"}</Button>
+          <Button type="submit" variant="primary" disabled={carregando}>{carregando ? "Calculando..." : "Calcular"}</Button>
         </CardFooter>
       </Card>
       </form>

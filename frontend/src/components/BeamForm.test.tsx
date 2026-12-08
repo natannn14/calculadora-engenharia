@@ -24,7 +24,7 @@ async function digitarVao(texto: string) {
 }
 
 const calcular = (usuario: ReturnType<typeof userEvent.setup>) =>
-  usuario.click(screen.getByRole('button', { name: 'Calcular Viga' }));
+  usuario.click(screen.getByRole('button', { name: 'Calcular viga' }));
 
 describe('BeamForm: números digitados', () => {
   it.each([

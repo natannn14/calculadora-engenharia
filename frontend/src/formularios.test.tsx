@@ -24,8 +24,8 @@ describe('rótulos dos campos', () => {
   it('cada campo da viga é encontrado pelo seu rótulo', () => {
     render(<BeamForm />);
 
-    expect(screen.getByLabelText('Comprimento L (m)')).toHaveValue('6');
-    expect(screen.getByLabelText('Carga w (kN/m)')).toHaveValue('10');
+    expect(screen.getByLabelText('Comprimento da viga')).toHaveValue('6');
+    expect(screen.getByLabelText('Carga distribuída')).toHaveValue('10');
   });
 
   it('listas de opções e células de matriz têm nome', () => {
@@ -44,9 +44,15 @@ describe('rótulos dos campos', () => {
   });
 });
 
+it('na álgebra não há teclas de tarefa que não fariam nada', () => {
+  render(<AlgebraForm />);
+
+  expect(screen.queryByRole('button', { name: 'Derivar' })).toBeNull();
+});
+
 describe('Enter calcula', () => {
   it.each([
-    ['viga', <BeamForm />, 'Comprimento L (m)', '/api/templates/beam'],
+    ['viga', <BeamForm />, 'Comprimento da viga', '/api/templates/beam'],
     ['básica', <BasicoForm />, 'Valor A', '/api/basico/calcular'],
     ['científica', <CientificoForm />, 'Ângulo', '/api/cientifico/calcular'],
     ['complexos', <ComplexosForm />, 'Módulo (R)', '/api/complexos'],
@@ -87,7 +93,7 @@ describe('campos vazios não viram zero', () => {
     const fetchFalso = responder();
     render(<ComplexosForm />);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Computar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Calcular' }));
 
     expect(screen.getAllByText('Preencha com um número.')).toHaveLength(4);
     expect(fetchFalso).not.toHaveBeenCalled();
@@ -95,7 +101,7 @@ describe('campos vazios não viram zero', () => {
 });
 
 describe('servidor com problema', () => {
-  const calcular = () => fireEvent.click(screen.getByRole('button', { name: 'Calcular Viga' }));
+  const calcular = () => fireEvent.click(screen.getByRole('button', { name: 'Calcular viga' }));
   const avancar = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
   it('sem rede, explica em português o que fazer', async () => {
