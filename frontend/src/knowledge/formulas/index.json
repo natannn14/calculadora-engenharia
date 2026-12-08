@@ -17,7 +17,6 @@
     "applications": ["Colunas", "Barras axiais", "Tirantes", "Cabos"],
     "commonErrors": ["Confundir com tensão de cisalhamento", "Não converter unidades para o SI", "Usar área bruta em vez de área líquida"],
     "relatedEntityIds": ["lei-hooke", "deformacao-axial", "modulo-elasticidade"],
-    "normativeRef": { "standard": "ABNT NBR 6118", "version": "2014", "validFrom": "2014-01-01" },
     "references": [{ "title": "Resistência dos Materiais", "author": "Hibbeler, R.C.", "year": 2004 }],
     "version": "1.0.0",
     "validFrom": "2014-01-01"
@@ -264,7 +263,6 @@
     "applications": ["Vigas de concreto armado", "Vigas metálicas", "Projeto de lajes"],
     "commonErrors": ["Confundir com cortante máximo (qL/2)", "Usar unidades inconsistentes"],
     "relatedEntityIds": ["tensao-normal", "lei-hooke", "tensao-flexao"],
-    "normativeRef": { "standard": "ABNT NBR 6118", "version": "2014", "validFrom": "2014-01-01" },
     "references": [{ "title": "Resistência dos Materiais", "author": "Hibbeler, R.C.", "year": 2004 }],
     "version": "1.0.0",
     "validFrom": "2014-01-01"
