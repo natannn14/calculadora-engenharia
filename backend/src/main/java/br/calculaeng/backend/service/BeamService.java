@@ -7,10 +7,24 @@ import br.calculaeng.backend.dto.EngineStepDto;
 import br.calculaeng.backend.dto.EngineVariableDto;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.*;
 
 @Service
 public class BeamService {
+
+    /** Número como se escreve em português: duas casas, ou três algarismos quando é menor que 1. */
+    private static String br(double valor) {
+        BigDecimal exato = BigDecimal.valueOf(valor);
+        BigDecimal curto = Math.abs(valor) < 1 ? exato.round(new MathContext(3)) : exato.setScale(2, RoundingMode.HALF_UP);
+        DecimalFormat formato = new DecimalFormat("#,##0.##########", DecimalFormatSymbols.getInstance(Locale.forLanguageTag("pt-BR")));
+        return formato.format(curto);
+    }
+
     public EngineResultDto calculate(BeamRequest req) {
         double L = req.getSpan().getValue();
         double w = req.getLoad().getValue();
@@ -34,11 +48,11 @@ public class BeamService {
         String momentUnit = forceUnit + "·" + spanUnit;
 
         List<EngineStepDto> steps = new ArrayList<>();
-        steps.add(EngineStepDto.builder().index(1).description(String.format("Dados: L = %.2f %s, w = %.2f %s", L, spanUnit, w, loadUnit)).build());
-        steps.add(EngineStepDto.builder().index(2).description(String.format("Carga total: W = w × L = %.2f × %.2f = %.2f %s", w, L, W, forceUnit)).build());
-        steps.add(EngineStepDto.builder().index(3).description(String.format("Por simetria: RA = RB = W / 2 = %.2f / 2 = %.2f %s", W, RA, forceUnit)).build());
-        steps.add(EngineStepDto.builder().index(4).description(String.format("Cortante máximo (nos apoios): Vmax = RA = %.2f %s", Vmax, forceUnit)).build());
-        steps.add(EngineStepDto.builder().index(5).description(String.format("Momento máximo (no centro): Mmax = w × L² / 8 = %.2f × %.2f² / 8 = %.2f %s", w, L, Mmax, momentUnit)).build());
+        steps.add(EngineStepDto.builder().index(1).description("Dados: L = " + br(L) + " " + spanUnit + ", w = " + br(w) + " " + loadUnit).build());
+        steps.add(EngineStepDto.builder().index(2).description("Carga total sobre a viga: W = w × L = " + br(w) + " × " + br(L) + " = " + br(W) + " " + forceUnit).build());
+        steps.add(EngineStepDto.builder().index(3).description("Como a viga é simétrica, cada apoio recebe metade: RA = RB = W / 2 = " + br(W) + " / 2 = " + br(RA) + " " + forceUnit).build());
+        steps.add(EngineStepDto.builder().index(4).description("Cortante máximo (junto aos apoios): Vmax = RA = " + br(Vmax) + " " + forceUnit).build());
+        steps.add(EngineStepDto.builder().index(5).description("Momento máximo (no meio do vão): Mmax = w × L² / 8 = " + br(w) + " × " + br(L) + "² / 8 = " + br(Mmax) + " " + momentUnit).build());
 
         int n = 50;
         List<Double> positions = new ArrayList<>();
@@ -49,9 +63,9 @@ public class BeamService {
             double x = L * i / n;
             double Mx = RA * x - w * x * x / 2.0;
             double Vx = RA - w * x;
-            positions.add(Math.round(x * 1000.0) / 1000.0);
-            momentDiagram.add(Math.round(Mx * 1000.0) / 1000.0);
-            shearDiagram.add(Math.round(Vx * 1000.0) / 1000.0);
+            positions.add(x);
+            momentDiagram.add(Mx);
+            shearDiagram.add(Vx);
         }
 
         List<EngineVariableDto> intermediateResults = new ArrayList<>();
@@ -71,7 +85,7 @@ public class BeamService {
                 .build();
 
         return EngineResultDto.builder()
-                .result(String.format("Mmax = %.2f %s, Vmax = %.2f %s", Mmax, momentUnit, Vmax, forceUnit))
+                .result("Mmax = " + br(Mmax) + " " + momentUnit + ", Vmax = " + br(Vmax) + " " + forceUnit)
                 .resultUnit("")
                 .usedFormulaId("momento-fletor")
                 .intermediateResults(intermediateResults)
