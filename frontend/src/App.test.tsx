@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { describe, it, expect, vi } from 'vitest';
 
@@ -17,10 +18,15 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
-describe('App Component', () => {
-  it('should render the main application layout', () => {
-    render(<App />);
-    expect(screen.getByText('CalculaEng')).toBeInTheDocument();
-    expect(screen.getAllByText('Cálculo Diferencial e Integral').length).toBeGreaterThan(0);
+describe('App', () => {
+  it('abre na home com o nome do projeto e o acesso às calculadoras', async () => {
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByText('CalculaEng').length).toBeGreaterThan(0);
+    // A home é carregada sob demanda (lazy).
+    expect(await screen.findByText(/Todas as Calculadoras/i)).toBeInTheDocument();
   });
 });
