@@ -1,6 +1,8 @@
 import { useState } from "react";
-import type { EngineResult } from "../core/types/engine";
 import { EngineResultView } from "./engine/EngineResultView";
+import { Demora } from "./Demora";
+import { useCalculo } from "../api";
+import { lerNumero } from "../numero";
 import { Card, CardContent, CardHeader, CardFooter, Button, Input, Select, SectionHeader } from "./ui";
 
 type CientificoTask = "log" | "ln" | "seno" | "cosseno" | "tangente" | "arcoSeno" | "arcoCosseno" | "arcoTangente" | "senoHiperbolico" | "cossenoHiperbolico" | "tangenteHiperbolico" | "exponencial" | "logBase" | "pi" | "e" | "phi";
@@ -10,8 +12,8 @@ export function CientificoForm() {
   const [val, setVal] = useState("0");
   const [base, setBase] = useState("10"); // Apenas para logBase
   const [isGraus, setIsGraus] = useState(true);
-  const [loading, setLoading] = useState(false);
-  const [engineResult, setEngineResult] = useState<EngineResult | null>(null);
+  const { resultado, carregando, demorando, calcular, limpar } = useCalculo();
+  const [erros, setErros] = useState<{ a?: string; base?: string }>({});
 
   const taskOptions = [
     { value: "seno", label: "Seno (sen)" },
@@ -34,59 +36,23 @@ export function CientificoForm() {
 
   const needsBase = task === "logBase";
   const isConstant = task === "pi" || task === "e" || task === "phi";
+  const recebeAngulo = ["seno", "cosseno", "tangente"].includes(task);
   const needsAngleToggle = ["seno", "cosseno", "tangente", "arcoSeno", "arcoCosseno", "arcoTangente"].includes(task);
 
-  async function handleSubmit() {
-    setLoading(true);
-    setEngineResult(null);
-
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8080";
-      
-      const payload: any = { 
-        operacao: task, 
-        a: parseFloat(val),
-        isGraus: isGraus
-      };
-      
-      if (needsBase) {
-        payload.base = parseFloat(base);
-      }
-
-      const res = await fetch(`${apiUrl}/api/cientifico/calcular`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      
-      if (!res.ok) {
-        if (data.warnings) {
-           setEngineResult(data);
-        } else {
-           setEngineResult({
-             result: "Erro",
-             warnings: [{ code: "HTTP_ERROR", message: data.error || data.erro || `Erro HTTP: ${res.status}`, severity: "ERROR" }]
-           });
-        }
-      } else {
-        setEngineResult(data);
-      }
-    } catch (err: any) {
-      setEngineResult({
-        result: "Erro",
-        warnings: [{ code: "NETWORK_ERROR", message: err.message || "Erro ao comunicar com o backend", severity: "ERROR" }]
-      });
-    } finally {
-      setLoading(false);
-    }
+  function handleSubmit() {
+    limpar();
+    const a = isConstant ? 0 : lerNumero(val);
+    const valorBase = needsBase ? lerNumero(base) : 10;
+    setErros({ a: a === null ? "Preencha com um número." : undefined, base: valorBase === null ? "Preencha com um número." : undefined });
+    if (a === null || valorBase === null) return;
+    calcular("/api/cientifico/calcular", { operacao: task, a, isGraus, ...(needsBase && { base: valorBase }) });
   }
 
   return (
-    <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-4xl mx-auto tema-omnitrix">
-      <SectionHeader title="Calculadora Científica" subtitle="Módulo: Funções Transcendentes" />
+    <div className="flex flex-col gap-4">
+      <SectionHeader title="Calculadora científica" subtitle="Trigonometria, logaritmos, exponencial e constantes." />
 
+      <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
         <CardHeader>
           <Select 
@@ -97,52 +63,55 @@ export function CientificoForm() {
           />
         </CardHeader>
         
-        <CardContent className="flex flex-col gap-[var(--spacing-md)]">
+        <CardContent className="flex flex-col gap-4">
           {!isConstant && (
             <Input 
-              label={needsAngleToggle ? "Ângulo" : "Valor"} 
-              type="number" 
-              step="any"
+              label={recebeAngulo ? "Ângulo" : "Valor"}
+              inputMode="text"
+              error={erros.a}
               value={val} 
               onChange={e => setVal(e.target.value)} 
             />
           )}
 
           {needsAngleToggle && (
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-sm text-gray-400 font-mono">Radianos</span>
-              <button 
-                onClick={() => setIsGraus(!isGraus)}
-                className={`relative w-12 h-6 rounded-full transition-colors ${isGraus ? 'bg-emerald-500' : 'bg-gray-600'}`}
-              >
-                <div className={`absolute top-1 left-1 bg-white w-4 h-4 rounded-full transition-transform ${isGraus ? 'translate-x-6' : ''}`}></div>
-              </button>
-              <span className="text-sm text-gray-400 font-mono">Graus</span>
-            </div>
+            <fieldset className="flex items-center gap-4 mt-2">
+              <legend className="mb-1 text-[var(--suave)]">
+                {recebeAngulo ? "Unidade do ângulo" : "Unidade do resultado"}
+              </legend>
+              {[["Graus", true], ["Radianos", false]].map(([rotulo, graus]) => (
+                <label key={String(rotulo)} className="flex items-center gap-2 min-h-[44px] cursor-pointer">
+                  <input type="radio" name="unidade" checked={isGraus === graus} onChange={() => setIsGraus(Boolean(graus))} />
+                  {rotulo}
+                </label>
+              ))}
+            </fieldset>
           )}
 
           {needsBase && (
             <Input 
-              label="Base do Logaritmo" 
-              type="number" 
-              step="any"
+              label="Base do Logaritmo"
+              inputMode="decimal"
+              error={erros.base}
               value={base} 
               onChange={e => setBase(e.target.value)} 
             />
           )}
         </CardContent>
         
-        <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
-          <Button variant="secondary" onClick={() => { setVal("0"); setBase("10"); setEngineResult(null); }}>
+        <CardFooter>
+          <Button type="button" variant="secondary" onClick={() => { setVal("0"); setBase("10"); limpar(); }}>
             Limpar
           </Button>
-          <Button variant="primary" onClick={handleSubmit} disabled={loading}>
-            {loading ? "Calculando..." : "Calcular"}
+          <Button type="submit" variant="primary" disabled={carregando}>
+            {carregando ? "Calculando..." : "Calcular"}
           </Button>
         </CardFooter>
       </Card>
+      </form>
 
-      {engineResult && <EngineResultView result={engineResult} />}
+      <Demora demorando={demorando} />
+      {resultado && <EngineResultView result={resultado} />}
     </div>
   );
 }

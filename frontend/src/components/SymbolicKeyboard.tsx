@@ -1,84 +1,58 @@
 import type { SymbolicTask } from "../types";
 
-
-// Simplified key array closer to the original AI design
-const AI_KEYS = [
-  // Row 1
-  { label: "lim",  value: "limit",     class: "border-[var(--color-border)] text-[var(--color-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-bg)]" },
-  { label: "d/dx", value: "derive",    class: "border-[var(--color-border)] text-[var(--color-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-bg)]" },
-  { label: "∫",    value: "integrate", class: "border-[var(--color-border)] text-[var(--color-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-bg)]" },
-  { label: "exp",  value: "expand",    class: "border-[var(--color-border)] text-[var(--color-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-bg)]" },
-  { label: "fac",  value: "factor",    class: "border-[var(--color-border)] text-[var(--color-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-bg)]" },
-  { label: "(",    value: "(",         class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10 hidden md:block" },
-  { label: ")",    value: ")",         class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10 hidden md:block" },
-  
-  // Row 2
-  { label: "sen",  value: "sin(",      class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
-  { label: "cos",  value: "cos(",      class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
-  { label: "tg",   value: "tan(",      class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
-  { label: "ln",   value: "ln(",       class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
-  { label: "log",  value: "log(",      class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
-  { label: "[",    value: "[",         class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10 hidden md:block" },
-  { label: "]",    value: "]",         class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10 hidden md:block" },
-  
-  // Row 3
-  { label: "√",    value: "sqrt(",     class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
-  { label: "x²",   value: "^2",        class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
-  { label: "xⁿ",   value: "^",         class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10" },
-  { label: "π",    value: "pi",        class: "border-[var(--color-border)] text-[var(--color-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-bg)]" },
-  { label: "e",    value: "E",         class: "border-[var(--color-border)] text-[var(--color-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-bg)]" },
-  { label: "∞",    value: "Infinity",  class: "border-[var(--color-border)] text-[var(--color-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-bg)] hidden md:block" },
-  { label: "⌫",   value: "backspace", class: "border-[var(--color-border)] text-red-500 hover:border-red-500 hover:bg-red-500/10 hidden md:block" },
-  
-  // Mobile Extras (visible only on mobile)
-  { label: "(",    value: "(",         class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10 md:hidden" },
-  { label: ")",    value: ")",         class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10 md:hidden" },
-  { label: "x",    value: "x",         class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10 md:hidden" },
-  { label: "y",    value: "y",         class: "border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border)] hover:bg-[var(--color-bg)]-tint/10 md:hidden" },
-  { label: "⌫",   value: "backspace", class: "border-[var(--color-border)] text-red-500 hover:border-red-500 hover:bg-red-500/10 md:hidden" },
+/** Teclas que escolhem a tarefa; só aparecem na tela que aceita essa troca. */
+const TAREFAS: { label: string; task: SymbolicTask; nome: string }[] = [
+  { label: "lim", task: "limit", nome: "Calcular limite" },
+  { label: "d/dx", task: "derive", nome: "Derivar" },
+  { label: "∫", task: "integrate", nome: "Integrar" },
+  { label: "expandir", task: "expand", nome: "Expandir" },
+  { label: "fatorar", task: "factor", nome: "Fatorar" },
 ];
 
-interface SymbolicKeyboardProps {
-  onInsert: (text: string, task?: SymbolicTask) => void;
-  onBackspace?: () => void;
+const TECLAS: { label: string; texto: string; nome?: string }[] = [
+  { label: "x", texto: "x" },
+  { label: "y", texto: "y" },
+  { label: "(", texto: "(", nome: "Abrir parêntese" },
+  { label: ")", texto: ")", nome: "Fechar parêntese" },
+  { label: "sen", texto: "sin(" },
+  { label: "cos", texto: "cos(" },
+  { label: "tg", texto: "tan(" },
+  { label: "ln", texto: "ln(" },
+  { label: "log", texto: "log10(" },
+  { label: "√", texto: "sqrt(", nome: "Raiz quadrada" },
+  { label: "x²", texto: "^2", nome: "Ao quadrado" },
+  { label: "xⁿ", texto: "^", nome: "Elevado a" },
+  { label: "π", texto: "pi", nome: "Pi" },
+  { label: "e", texto: "E" },
+  { label: "∞", texto: "Infinity", nome: "Infinito" },
+];
+
+interface Props {
+  onInsert: (text: string) => void;
+  onBackspace: () => void;
+  onTask?: (task: SymbolicTask) => void;
 }
 
-export function SymbolicKeyboard({ onInsert, onBackspace }: SymbolicKeyboardProps) {
-  
-  const handleKeyClick = (keyInfo: typeof AI_KEYS[0]) => {
-    if (keyInfo.value === "backspace") {
-      onBackspace?.();
-      return;
-    }
-    
-    // Check if it's a task
-    const taskValues = ["derive", "integrate", "simplify", "factor", "expand", "limit", "taylor"];
-    if (taskValues.includes(keyInfo.value)) {
-      onInsert("", keyInfo.value as SymbolicTask);
-    } else {
-      onInsert(keyInfo.value);
-    }
-  };
-
+export function SymbolicKeyboard({ onInsert, onBackspace, onTask }: Props) {
   return (
-    <div className="calc-panel premium-panel-low rounded-lg p-xs md:p-sm border border-[var(--color-border)]/50 relative overflow-hidden mt-auto">
-      <div className="absolute top-0 right-0 p-xs premium-panel-high rounded-bl text-[10px] font-mono-code text-[var(--color-text)] opacity-70 uppercase tracking-widest border-b border-l border-[var(--color-border)]/50">
-        ENG_KB_V1
-      </div>
-      
-      <div className="grid grid-cols-5 md:grid-cols-7 gap-xs mt-md">
-        {AI_KEYS.map((k, i) => (
-          <button
-            key={i}
-            type="button"
-            title={`Inserir: ${k.label}`}
-            onClick={() => handleKeyClick(k)}
-            className={`calc-btn bg-[var(--color-bg)] border font-mono-data text-mono-data min-h-[44px] py-md md:py-sm rounded transition-colors shadow-sm text-center col-span-1 ${k.class}`}
-          >
-            {k.label}
+    <div className="flex flex-col gap-2">
+      <div className="teclado">
+        {onTask && TAREFAS.map((t) => (
+          <button key={t.task} type="button" className={`tecla font-bold ${t.label.length > 4 ? "dupla" : ""}`} aria-label={t.nome} onClick={() => onTask(t.task)}>
+            {t.label}
           </button>
         ))}
+        {TECLAS.map((t) => (
+          <button key={t.label} type="button" className="tecla" aria-label={t.nome} onClick={() => onInsert(t.texto)}>
+            {t.label}
+          </button>
+        ))}
+        <button type="button" className="tecla" aria-label="Apagar o último caractere" onClick={onBackspace}>⌫</button>
       </div>
+      <p className="intro">
+        O botão log usa base 10 e insere log10(. O botão ln usa base e. Ao digitar, escreva log10( ou ln(,
+        porque log( sozinho é o logaritmo natural. Nas respostas, Log é o logaritmo natural.
+      </p>
     </div>
   );
 }

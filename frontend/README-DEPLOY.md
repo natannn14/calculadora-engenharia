@@ -27,4 +27,9 @@ Certifique-se de que o backend já foi implantado (ex: no Render) e que você te
 5. **Ajuste de CORS (Importante!):**
    - Após o frontend subir, ele receberá um domínio próprio (ex: `https://calculaeng.vercel.app`).
    - Volte ao painel do backend (Render) e configure a variável `CORS_ALLOWED_ORIGINS` para este domínio do frontend.
+   - Configure também `SPRING_PROFILES_ACTIVE=prod`. Só esse perfil lê `CORS_ALLOWED_ORIGINS`; sem ele a variável é ignorada e o navegador bloqueia as chamadas à API.
    - O backend pode precisar ser reiniciado para carregar a nova origem no CORS.
+
+## Endereços internos
+
+O `vercel.json` devolve o `index.html` para qualquer caminho, então abrir direto um endereço como `/engenharia/vigas` funciona. Na Netlify seria preciso um arquivo `_redirects` equivalente.

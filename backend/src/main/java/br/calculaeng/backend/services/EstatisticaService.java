@@ -55,7 +55,8 @@ public class EstatisticaService {
                 default:
                     throw new IllegalArgumentException("Operação estatística desconhecida: " + op);
             }
-        } catch (Exception e) {
+        } catch (IllegalArgumentException e) {
+            // Erros de entrada (inclui os da commons-math). Falhas inesperadas não são tratadas aqui.
             resultado.put("erro", e.getMessage());
         }
 
@@ -133,9 +134,11 @@ public class EstatisticaService {
         } else {
             // Permutação: P(n,k) = n! / (n-k)! = C(n,k) * k!
             double comb = CombinatoricsUtils.binomialCoefficientDouble(n, k);
+            if (k > 170) exigirFinito(Double.POSITIVE_INFINITY); // k! já não cabe em um double
             double perm = comb * CombinatoricsUtils.factorialDouble(k);
             resultado.put("resultado", perm);
         }
+        exigirFinito((Double) resultado.get("resultado"));
     }
 
     private void calcularRegressao(EstatisticaRequest request, Map<String, Object> resultado) {
@@ -152,15 +155,32 @@ public class EstatisticaService {
         coeficientes.put("b", regression.getSlope()); // coef angular (inclinação)
         coeficientes.put("r2", regression.getRSquare()); // R quadrado
         
+        if (!Double.isFinite(regression.getSlope())) {
+            throw new IllegalArgumentException("Os valores de X não podem ser todos iguais");
+        }
+
         resultado.put("resultado", coeficientes);
         resultado.put("equacao", String.format("y = %.4f + %.4fx", regression.getIntercept(), regression.getSlope()));
     }
 
     // Validações
+    private void exigirFinito(double valor) {
+        if (!Double.isFinite(valor)) {
+            throw new IllegalArgumentException("O resultado é grande demais para ser representado");
+        }
+    }
+
+    private void exigirSemNulos(List<Double> valores) {
+        if (valores.stream().anyMatch(java.util.Objects::isNull)) {
+            throw new IllegalArgumentException("A lista contém valores vazios");
+        }
+    }
+
     private void validarDados(List<Double> dados) {
         if (dados == null || dados.isEmpty()) {
             throw new IllegalArgumentException("A lista de dados não pode estar vazia");
         }
+        exigirSemNulos(dados);
     }
     
     private void validarNormal(EstatisticaRequest request) {
@@ -197,6 +217,8 @@ public class EstatisticaService {
         if (request.getXDados() == null || request.getYDados() == null) {
             throw new IllegalArgumentException("Os conjuntos xDados e yDados são obrigatórios");
         }
+        exigirSemNulos(request.getXDados());
+        exigirSemNulos(request.getYDados());
         if (request.getXDados().size() != request.getYDados().size() || request.getXDados().size() < 2) {
             throw new IllegalArgumentException("xDados e yDados devem ter o mesmo tamanho e pelo menos 2 elementos");
         }

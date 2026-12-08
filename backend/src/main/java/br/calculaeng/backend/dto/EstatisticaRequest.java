@@ -1,5 +1,6 @@
 package br.calculaeng.backend.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import java.util.List;
@@ -22,7 +23,10 @@ public class EstatisticaRequest {
     private Integer k;
     private Double p;
 
-    // Usado para regressão linear
+    // Usado para regressão linear.
+    // Sem o @JsonProperty, o getter do Lombok (getXDados) faz o Jackson esperar "xdados".
+    @JsonProperty("xDados")
     private List<Double> xDados;
+    @JsonProperty("yDados")
     private List<Double> yDados;
 }

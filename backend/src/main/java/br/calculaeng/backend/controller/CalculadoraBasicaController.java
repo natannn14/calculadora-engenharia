@@ -19,28 +19,44 @@ public class CalculadoraBasicaController {
     public ResponseEntity<?> calcular(@Valid @RequestBody CalculadoraBasicaRequest req) {
         try {
             String operacao = req.getOperacao();
-            double a = req.getA() != null ? req.getA() : 0.0;
-            double b = req.getB() != null ? req.getB() : 0.0;
+            double a = exigirValor(req.getA(), "A");
             
             // operations with 1 argument
-            if ("raizQuadrada".equals(operacao)) return ResponseEntity.ok(Map.of("resultado", service.raizQuadrada(a)));
-            if ("fatorial".equals(operacao)) return ResponseEntity.ok(Map.of("resultado", service.fatorial((int) a)));
-            if ("inverso".equals(operacao)) return ResponseEntity.ok(Map.of("resultado", service.inverso(a)));
-            if ("absoluto".equals(operacao)) return ResponseEntity.ok(Map.of("resultado", service.absoluto(a)));
+            if ("raizQuadrada".equals(operacao)) return ok(service.raizQuadrada(a));
+            if ("fatorial".equals(operacao)) {
+                if (a != Math.floor(a)) throw new ArithmeticException("Fatorial exige um número inteiro");
+                return ResponseEntity.ok(Map.of("resultado", service.fatorial((int) a)));
+            }
+            if ("inverso".equals(operacao)) return ok(service.inverso(a));
+            if ("absoluto".equals(operacao)) return ok(service.absoluto(a));
 
+            double b = exigirValor(req.getB(), "B");
             switch (operacao) {
-                case "somar": return ResponseEntity.ok(Map.of("resultado", service.somar(a, b)));
-                case "subtrair": return ResponseEntity.ok(Map.of("resultado", service.subtrair(a, b)));
-                case "multiplicar": return ResponseEntity.ok(Map.of("resultado", service.multiplicar(a, b)));
-                case "dividir": return ResponseEntity.ok(Map.of("resultado", service.dividir(a, b)));
-                case "porcentagem": return ResponseEntity.ok(Map.of("resultado", service.porcentagem(a, b)));
-                case "raizNesima": return ResponseEntity.ok(Map.of("resultado", service.raizNesima(a, b)));
-                case "potencia": return ResponseEntity.ok(Map.of("resultado", service.potencia(a, b)));
-                case "modulo": return ResponseEntity.ok(Map.of("resultado", service.modulo(a, b)));
+                case "somar": return ok(service.somar(a, b));
+                case "subtrair": return ok(service.subtrair(a, b));
+                case "multiplicar": return ok(service.multiplicar(a, b));
+                case "dividir": return ok(service.dividir(a, b));
+                case "porcentagem": return ok(service.porcentagem(a, b));
+                case "raizNesima": return ok(service.raizNesima(a, b));
+                case "potencia": return ok(service.potencia(a, b));
+                case "modulo": return ok(service.modulo(a, b));
                 default: return ResponseEntity.badRequest().body(Map.of("erro", "Operação inválida"));
             }
-        } catch (Exception e) {
+        } catch (ArithmeticException e) {
+            // Só erros esperados de cálculo; as mensagens vêm do próprio serviço.
             return ResponseEntity.badRequest().body(Map.of("erro", e.getMessage()));
         }
+    }
+
+    private static double exigirValor(Double valor, String nome) {
+        if (valor == null) throw new ArithmeticException("Informe o valor " + nome);
+        return valor;
+    }
+
+    private ResponseEntity<Map<String, Double>> ok(double resultado) {
+        if (!Double.isFinite(resultado)) {
+            throw new ArithmeticException("O resultado não é um número finito. Confira os valores informados.");
+        }
+        return ResponseEntity.ok(Map.of("resultado", resultado));
     }
 }

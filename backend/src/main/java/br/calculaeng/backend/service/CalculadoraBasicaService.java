@@ -23,7 +23,11 @@ public class CalculadoraBasicaService {
     }
     public double raizNesima(double a, double n) {
         if (n == 0) throw new ArithmeticException("Índice da raiz não pode ser zero");
-        if (a < 0 && n % 2 == 0) throw new ArithmeticException("Raiz de índice par de número negativo");
+        if (a < 0) {
+            if (n != Math.floor(n)) throw new ArithmeticException("Raiz de número negativo exige índice inteiro ímpar");
+            if (n % 2 == 0) throw new ArithmeticException("Raiz de índice par de número negativo");
+            return -Math.pow(-a, 1.0 / n);
+        }
         return Math.pow(a, 1.0 / n);
     }
     public double potencia(double base, double expoente) {
@@ -35,6 +39,7 @@ public class CalculadoraBasicaService {
     }
     public long fatorial(int n) {
         if (n < 0) throw new ArithmeticException("Fatorial de número negativo");
+        if (n > 20) throw new ArithmeticException("Fatorial disponível até 20 (acima disso o valor não cabe em um long)");
         long fat = 1;
         for (int i = 2; i <= n; i++) fat *= i;
         return fat;

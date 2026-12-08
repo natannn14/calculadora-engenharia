@@ -10,13 +10,15 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
+      // As fontes entram no cache do app, para ele funcionar sem rede
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
       manifest: {
         name: 'CalculaEng',
         short_name: 'CalculaEng',
-        description: 'Plataforma acadêmica de engenharia',
-        theme_color: '#0f172a',
-        background_color: '#0f172a',
+        description: 'Calculadoras de engenharia e matemática, com cálculo de viga passo a passo.',
+        theme_color: '#E9ECEF',
+        background_color: '#E9ECEF',
         display: 'standalone',
         icons: [
           {

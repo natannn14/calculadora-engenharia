@@ -1,0 +1,2 @@
+# O script do wrapper precisa de fim de linha Unix, mesmo em clones no Windows
+mvnw text eol=lf

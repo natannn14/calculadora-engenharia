@@ -2,8 +2,10 @@ import { useState } from "react";
 import type { SymbolicRequest, SymbolicTask } from "../types";
 import { SymbolicKeyboard } from "./SymbolicKeyboard";
 import { Card, CardContent, CardHeader, CardFooter, Button, Input, Select, SectionHeader } from "./ui";
-import type { EngineResult } from "../core/types/engine";
 import { EngineResultView } from "./engine/EngineResultView";
+import { Demora } from "./Demora";
+import { useCalculo } from "../api";
+import { lerNumero } from "../numero";
 
 export function SymbolicForm() {
   const [task, setTask] = useState<SymbolicTask>("derive");
@@ -12,68 +14,38 @@ export function SymbolicForm() {
   const [lowerLimit, setLowerLimit] = useState<string>("0");
   const [upperLimit, setUpperLimit] = useState<string>("1");
   const [subintervals, setSubintervals] = useState<string>("100");
-  const [loading, setLoading] = useState(false);
-  const [engineResult, setEngineResult] = useState<EngineResult | null>(null);
+  const { resultado, carregando, demorando, calcular, limpar } = useCalculo();
+  const [erro, setErro] = useState("");
 
-  function handleInsert(text: string, newTask?: SymbolicTask) {
-    if (newTask) { setTask(newTask); return; }
-    setExpr((prev) => prev + text);
-  }
+  function handleInsert(text: string) { setExpr((prev) => prev + text); }
   function handleBackspace() { setExpr((prev) => prev.slice(0, -1)); }
 
-  async function handleSubmit() {
-    if (!expr) return;
-    setLoading(true); setEngineResult(null);
+  function handleSubmit() {
+    if (!expr.trim()) { setErro("Digite uma expressão."); return; }
+    setErro("");
 
     const payload: SymbolicRequest = { task, expr, variable, lang: "pt-BR" };
     if (task === "integral_trapezio" || task === "integral_simpson") {
-      payload.lowerLimit = parseFloat(lowerLimit) || 0;
-      payload.upperLimit = parseFloat(upperLimit) || 0;
-      payload.subintervals = parseInt(subintervals, 10) || 100;
-    }
-
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8080";
-      const res = await fetch(`${apiUrl}/api/symbolic`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-      });
-
-      const data: any = await res.json();
-
-      if (!res.ok) {
-        if (data.warnings) {
-           setEngineResult(data);
-        } else {
-           setEngineResult({
-             result: "Erro",
-             warnings: [{ code: "HTTP_ERROR", message: data.error || data.erro || `Erro HTTP: ${res.status}`, severity: "ERROR" }]
-           });
-        }
-      } else {
-        if (data.resultado === undefined && data.result !== undefined && data.calculationSteps === undefined) {
-           setEngineResult({
-             result: data.result,
-             calculationSteps: data.steps ? data.steps.map((p: string, i: number) => ({ index: i+1, description: p })) : undefined
-           });
-        } else {
-           setEngineResult(data);
-        }
+      const inferior = lerNumero(lowerLimit);
+      const superior = lerNumero(upperLimit);
+      const partes = lerNumero(subintervals);
+      if (inferior === null || superior === null || partes === null || !Number.isInteger(partes) || partes < 1) {
+        limpar();
+        setErro("Preencha os limites com números e N com um inteiro maior que zero.");
+        return;
       }
-    } catch (err: any) {
-      setEngineResult({
-        result: "Erro",
-        warnings: [{ code: "NETWORK_ERROR", message: err.message || "Erro ao comunicar com o backend", severity: "ERROR" }]
-      });
-    } finally {
-      setLoading(false);
+      payload.lowerLimit = inferior;
+      payload.upperLimit = superior;
+      payload.subintervals = partes;
     }
+    calcular("/api/symbolic", payload);
   }
 
   const taskOptions = [
     { value: "derive", label: "Derivar" },
     { value: "integrate", label: "Integrar (indefinida)" },
     { value: "simplify", label: "Simplificar" },
-    { value: "solve", label: "Resolver (== 0)" },
+    { value: "solve", label: "Resolver equação" },
     { value: "expand", label: "Expandir Polinômio" },
     { value: "factor", label: "Fatorar Expressão" },
     { value: "limit", label: "Calcular Limite (x→0)" },
@@ -84,50 +56,61 @@ export function SymbolicForm() {
   ];
 
   return (
-    <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-5xl mx-auto tema-omnitrix">
-      <SectionHeader title="Cálculo Diferencial e Integral" subtitle="Engine Ready | Precision: High" />
+    <div className="flex flex-col gap-4">
+      <SectionHeader title="Cálculo" subtitle="Derivadas, integrais, limites e simplificação de expressões." />
 
+      <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
         <CardHeader>
-          <div className="flex flex-col md:flex-row w-full gap-[var(--spacing-md)]">
+          <div className="flex flex-col md:flex-row w-full gap-4">
             <div className="flex-1">
               <Select label="Tarefa" value={task} onChange={e => setTask(e.target.value as SymbolicTask)} options={taskOptions} />
             </div>
             <div className="w-full md:w-32">
-              <Input label="Var" value={variable} onChange={e => setVariable(e.target.value)} />
+              <Input label="Variável" value={variable} onChange={e => setVariable(e.target.value)} />
             </div>
           </div>
         </CardHeader>
         
         <CardContent>
-          <div className="relative mb-[var(--spacing-md)]">
+          <div className="caixa mb-4">
             <textarea
-              className="w-full bg-[var(--color-bg)] border border-[var(--color-border-strong)] rounded-[var(--radius-md)] p-[var(--spacing-md)] resize-none outline-none font-mono-data text-[var(--font-size-h2)] text-[var(--color-primary)] placeholder-[var(--color-text-muted)] min-h-[120px] focus:border-[var(--color-primary)] focus:shadow-[inset_0_2px_4px_rgba(0,0,0,0.2),_0_0_0_1px_var(--color-primary)] transition-all"
               value={expr}
               onChange={(e) => setExpr(e.target.value)}
               placeholder="Digite a expressão..."
               spellCheck={false}
+              aria-label="Expressão"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
             />
           </div>
 
           {(task === "integral_trapezio" || task === "integral_simpson") && (
-            <div className="grid grid-cols-3 gap-[var(--spacing-md)] mb-[var(--spacing-md)]">
-              <Input label="L. Inf." value={lowerLimit} onChange={e => setLowerLimit(e.target.value)} />
-              <Input label="L. Sup." value={upperLimit} onChange={e => setUpperLimit(e.target.value)} />
-              <Input label="N" value={subintervals} onChange={e => setSubintervals(e.target.value)} />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+              <Input label="Limite inferior" value={lowerLimit} onChange={e => setLowerLimit(e.target.value)} />
+              <Input label="Limite superior" value={upperLimit} onChange={e => setUpperLimit(e.target.value)} />
+              <Input label="Subintervalos" value={subintervals} onChange={e => setSubintervals(e.target.value)} />
             </div>
           )}
 
-          <SymbolicKeyboard onInsert={handleInsert} onBackspace={handleBackspace} />
+          {erro && <p role="alert" className="erro-campo mb-2">{erro}</p>}
+
+          <SymbolicKeyboard onInsert={handleInsert} onBackspace={handleBackspace} onTask={setTask} />
         </CardContent>
 
-        <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
-          <Button variant="secondary" onClick={() => { setExpr(""); setEngineResult(null); }}>Limpar</Button>
-          <Button variant="primary" onClick={handleSubmit} disabled={loading}>{loading ? "Computando..." : "Computar"}</Button>
+        <CardFooter>
+          <Button type="button" variant="secondary" onClick={() => { setExpr(""); limpar(); }}>Limpar</Button>
+          <Button type="submit" variant="primary" disabled={carregando}>{carregando ? "Calculando..." : "Calcular"}</Button>
         </CardFooter>
       </Card>
+      </form>
 
-      {engineResult && <EngineResultView result={engineResult} />}
+      <Demora demorando={demorando} />
+      {resultado && <EngineResultView result={resultado} />}
     </div>
   );
 }

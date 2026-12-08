@@ -61,7 +61,8 @@ public class MatrizesController {
                     return ResponseEntity.badRequest().body(Map.of("erro", "Operação inválida"));
             }
             return ResponseEntity.ok(Map.of("resultado", resultado));
-        } catch (Exception e) {
+        } catch (IllegalArgumentException e) {
+            // Só erros de entrada; as mensagens vêm do próprio serviço.
             return ResponseEntity.badRequest().body(Map.of("erro", e.getMessage()));
         }
     }

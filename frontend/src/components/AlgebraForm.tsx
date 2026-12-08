@@ -2,8 +2,9 @@ import { useState } from "react";
 import type { SymbolicRequest } from "../types";
 import { SymbolicKeyboard } from "./SymbolicKeyboard";
 import { Card, CardContent, CardHeader, CardFooter, Button, Input, Select, SectionHeader } from "./ui";
-import type { EngineResult } from "../core/types/engine";
 import { EngineResultView } from "./engine/EngineResultView";
+import { Demora } from "./Demora";
+import { useCalculo } from "../api";
 
 type AlgebraTask = "solve" | "solve_system" | "mdc" | "mmc" | "fraction_to_decimal" | "decimal_to_fraction";
 
@@ -11,11 +12,11 @@ export function AlgebraForm() {
   const [task, setTask] = useState<AlgebraTask>("solve");
   const [expr, setExpr] = useState("x^2 + 4");
   const [variable, setVariable] = useState("x");
-  const [loading, setLoading] = useState(false);
-  const [engineResult, setEngineResult] = useState<EngineResult | null>(null);
+  const { resultado, carregando, demorando, calcular, limpar } = useCalculo();
+  const [erro, setErro] = useState("");
 
   const taskOptions = [
-    { value: "solve", label: "Resolver Equação (== 0)" },
+    { value: "solve", label: "Resolver Equação" },
     { value: "solve_system", label: "Resolver Sistema Linear" },
     { value: "mdc", label: "Máximo Divisor Comum (MDC)" },
     { value: "mmc", label: "Mínimo Múltiplo Comum (MMC)" },
@@ -31,61 +32,21 @@ export function AlgebraForm() {
     setExpr((prev) => prev.slice(0, -1));
   }
 
-  async function handleSubmit() {
-    if (!expr) return;
-    
-    setLoading(true);
-    setEngineResult(null);
-
+  function handleSubmit() {
+    if (!expr.trim()) { setErro("Digite uma expressão."); return; }
+    setErro("");
     const payload: SymbolicRequest = { task, expr, variable, lang: "pt-BR" };
-
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8080";
-      const res = await fetch(`${apiUrl}/api/symbolic`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data: any = await res.json();
-      
-      if (!res.ok) {
-        if (data.warnings) {
-           setEngineResult(data);
-        } else {
-           setEngineResult({
-             result: "Erro",
-             warnings: [{ code: "HTTP_ERROR", message: data.error || data.erro || `Erro HTTP: ${res.status}`, severity: "ERROR" }]
-           });
-        }
-      } else {
-        if (data.resultado === undefined && data.result !== undefined && data.calculationSteps === undefined) {
-           // SymbolicResponse format
-           setEngineResult({
-             result: data.result,
-             calculationSteps: data.steps ? data.steps.map((p: string, i: number) => ({ index: i+1, description: p })) : undefined
-           });
-        } else {
-           setEngineResult(data);
-        }
-      }
-    } catch (err: any) {
-      setEngineResult({
-        result: "Erro",
-        warnings: [{ code: "NETWORK_ERROR", message: err.message || "Erro ao comunicar com o backend", severity: "ERROR" }]
-      });
-    } finally {
-      setLoading(false);
-    }
+    calcular("/api/symbolic", payload);
   }
 
   return (
-    <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-4xl mx-auto tema-omnitrix">
-      <SectionHeader title="Álgebra e Equações" subtitle="Módulo: Álgebra" />
+    <div className="flex flex-col gap-4">
+      <SectionHeader title="Álgebra" subtitle="Resolva equações e sistemas, calcule MDC e MMC e converta frações." />
 
+      <form noValidate onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
       <Card>
         <CardHeader>
-          <div className="flex flex-col sm:flex-row w-full gap-[var(--spacing-md)]">
+          <div className="flex flex-col sm:flex-row w-full gap-4">
             <div className="flex-1">
               <Select 
                 label="Tarefa" 
@@ -106,9 +67,8 @@ export function AlgebraForm() {
         </CardHeader>
         
         <CardContent>
-          <div className="relative">
+          <div className="caixa">
             <textarea
-              className="w-full bg-[var(--color-bg)] border border-[var(--color-border-strong)] rounded-[var(--radius-md)] p-[var(--spacing-md)] resize-none outline-none font-mono-data text-[var(--font-size-h2)] text-[var(--color-primary)] placeholder-[var(--color-text-muted)] min-h-[120px] focus:border-[var(--color-primary)] focus:shadow-[inset_0_2px_4px_rgba(0,0,0,0.2),_0_0_0_1px_var(--color-primary)] transition-all"
               value={expr}
               onChange={(e) => setExpr(e.target.value)}
               placeholder={
@@ -117,25 +77,36 @@ export function AlgebraForm() {
                 "f(x) = ..."
               }
               spellCheck={false}
+              aria-label="Expressão"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
             />
           </div>
           
-          <div className="mt-[var(--spacing-md)]">
+          {erro && <p role="alert" className="erro-campo mt-2">{erro}</p>}
+
+          <div className="mt-4">
             <SymbolicKeyboard onInsert={handleInsert} onBackspace={handleBackspace} />
           </div>
         </CardContent>
         
-        <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
-          <Button variant="secondary" onClick={() => { setExpr(""); setEngineResult(null); }}>
+        <CardFooter>
+          <Button type="button" variant="secondary" onClick={() => { setExpr(""); limpar(); }}>
             Limpar
           </Button>
-          <Button variant="primary" onClick={handleSubmit} disabled={loading}>
-            {loading ? "Computando..." : "Computar"}
+          <Button type="submit" variant="primary" disabled={carregando}>
+            {carregando ? "Calculando..." : "Calcular"}
           </Button>
         </CardFooter>
       </Card>
+      </form>
 
-      {engineResult && <EngineResultView result={engineResult} />}
+      <Demora demorando={demorando} />
+      {resultado && <EngineResultView result={resultado} />}
     </div>
   );
 }

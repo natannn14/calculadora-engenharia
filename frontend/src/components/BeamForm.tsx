@@ -1,101 +1,111 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import type { BeamRequest } from "../beamTypes";
-import type { EngineResult } from "../core/types/engine";
-import { EngineResultView } from "./engine/EngineResultView";
-import { Card, CardContent, CardHeader, CardFooter, Button, Input, SectionHeader } from "./ui";
+import type { EngineVariable } from "../core/types/engine";
+import { EngineResultView, Passos } from "./engine/EngineResultView";
+import { Demora } from "./Demora";
+import { useCalculo } from "../api";
+import { lerNumero } from "../numero";
+import { Button, Input } from "./ui";
+import { DiagramaViga } from "./viga/DiagramaViga";
+import { numeroBr, type PontosDaViga } from "./viga/pontos";
+
+const NOMES: Record<string, string> = {
+  RA: "Força no apoio A",
+  RB: "Força no apoio B",
+  Vmax: "Cortante máximo",
+  Mmax: "Momento máximo",
+};
+
+const HIPOTESES = ["Viga bi-apoiada ideal", "Material linear elástico", "Carga uniformemente distribuída"];
+
+function erroDeMedida(valor: number | null) {
+  if (valor === null) return "Preencha com um número.";
+  if (valor <= 0) return "Use um número maior que zero.";
+}
+
+const rotuloDe = (texto: string) => {
+  const valor = lerNumero(texto);
+  return valor !== null && valor > 0 ? numeroBr(valor) : "?";
+};
+
+const valorDe = (v: EngineVariable) => (typeof v.value === "number" ? numeroBr(v.value) : v.value);
 
 export function BeamForm() {
-  const [span, setSpan] = useState(6);
-  const [load, setLoad] = useState(10);
-  const [loading, setLoading] = useState(false);
-  const [engineResult, setEngineResult] = useState<EngineResult | null>(null);
+  const [span, setSpan] = useState("6");
+  const [load, setLoad] = useState("10");
+  const [erros, setErros] = useState<{ span?: string; load?: string }>({});
+  const { resultado, carregando, demorando, calcular, limpar } = useCalculo();
 
-  async function handleSubmit(e: React.FormEvent) {
+  const falhou = resultado?.warnings?.some((w) => w.severity === "ERROR");
+  const calculado = resultado && !falhou ? resultado : null;
+  const pontos = calculado?.graphs?.find((g) => g.type === "BEAM_DIAGRAM")?.data as PontosDaViga | undefined;
+
+  /** Mudou o dado: o resultado antigo deixa de valer. */
+  const alterar = (definir: (texto: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    definir(e.target.value);
+    limpar();
+  };
+
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true); setEngineResult(null);
+    limpar();
+    const vao = lerNumero(span);
+    const carga = lerNumero(load);
+    const novosErros = { span: erroDeMedida(vao), load: erroDeMedida(carga) };
+    setErros(novosErros);
+    if (vao === null || carga === null || novosErros.span || novosErros.load) return;
 
     const payload: BeamRequest = {
-      span: { value: span, unit: "m" },
-      load: { value: load, unit: "kN/m" },
+      span: { value: vao, unit: "m" },
+      load: { value: carga, unit: "kN/m" },
     };
-
-    try {
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8080";
-      const res = await fetch(`${apiUrl}/api/templates/beam`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      
-      if (!res.ok) {
-        if (data.warnings) {
-           setEngineResult(data);
-        } else {
-           // Fallback to error structure just in case backend fails unexpectedly
-           setEngineResult({
-             result: "Erro",
-             warnings: [{ code: "HTTP_ERROR", message: data.error || `Erro HTTP: ${res.status}`, severity: "ERROR" }]
-           });
-        }
-      } else {
-        setEngineResult(data);
-      }
-    } catch (err: any) {
-       setEngineResult({
-         result: "Erro",
-         warnings: [{ code: "NETWORK_ERROR", message: err.message || "Erro ao comunicar com o backend", severity: "ERROR" }]
-       });
-    } finally {
-      setLoading(false);
-    }
+    calcular("/api/templates/beam", payload);
   }
 
   return (
-    <div className="flex flex-col gap-[var(--spacing-lg)] w-full max-w-5xl mx-auto">
-      <SectionHeader title="Engenharia Estrutural" subtitle="Viga Bi-apoiada (w)" />
+    <div className="flex flex-col gap-6">
+      <h1 className="mt-2 text-[clamp(26px,3.5vw,36px)]">Viga apoiada nas duas pontas</h1>
 
-      <Card>
-        <CardHeader>
-          <h3 className="font-mono-code text-[var(--color-text-secondary)] text-[var(--font-size-small)] uppercase tracking-widest">Esquemático</h3>
-        </CardHeader>
-        <CardContent className="bg-[var(--color-surface-elevated)]/50">
-          <BeamSchematic span={span} load={load} />
-        </CardContent>
-        <CardContent className="flex flex-col sm:flex-row gap-[var(--spacing-md)] pt-[var(--spacing-md)] border-t border-[var(--color-border)]/30">
-          <Input label="Comprimento L (m)" type="number" step="0.01" min="0.01" value={span} onChange={(e) => setSpan(parseFloat(e.target.value) || 0)} />
-          <Input label="Carga w (kN/m)" type="number" step="0.01" min="0.01" value={load} onChange={(e) => setLoad(parseFloat(e.target.value) || 0)} />
-        </CardContent>
-        <CardFooter className="justify-end bg-[var(--color-surface-elevated)]/30">
-          <Button variant="primary" onClick={handleSubmit} disabled={loading}>{loading ? "Calculando..." : "Calcular Viga"}</Button>
-        </CardFooter>
-      </Card>
+      <div className="folha">
+        <div className="prancha">
+          <div className="lado flex flex-col gap-4">
+            <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <Input label="Comprimento da viga" unit="m" inputMode="decimal" value={span} error={erros.span} onChange={alterar(setSpan)} />
+              <Input label="Carga distribuída" unit="kN/m" inputMode="decimal" value={load} error={erros.load} onChange={alterar(setLoad)} />
+              <Button type="submit" disabled={carregando}>{carregando ? "Calculando..." : "Calcular viga"}</Button>
+            </form>
+            <Demora demorando={demorando} />
+            <div aria-live="polite">
+              {calculado?.intermediateResults ? (
+                <table className="tabela">
+                  <caption className="sr-only">Resultados da viga</caption>
+                  <tbody>
+                    {calculado.intermediateResults.map((v) => (
+                      <tr key={v.symbol}>
+                        <th scope="row">{NOMES[v.symbol] ?? v.name}</th>
+                        <td>{valorDe(v)} {v.unit}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="intro">Calcule para ver as forças nos apoios e os diagramas de cortante e momento.</p>
+              )}
+            </div>
+          </div>
+          <div className="desenho">
+            <DiagramaViga vao={rotuloDe(span)} carga={rotuloDe(load)} pontos={pontos} />
+          </div>
+        </div>
+        <div className="carimbo">
+          <div><b>Hipóteses</b>{(calculado?.assumptions ?? HIPOTESES).join(". ")}.</div>
+          <div><b>Convenção</b>Momento desenhado do lado tracionado.</div>
+          <div><b>Peso próprio</b>Só entra se for somado à carga.</div>
+        </div>
+      </div>
 
-      {engineResult && <EngineResultView result={engineResult} />}
+      {resultado && falhou && <EngineResultView result={resultado} />}
+      <Passos titulo="Memória de cálculo" passos={calculado?.calculationSteps} />
     </div>
-  );
-}
-
-function BeamSchematic({ span, load }: { span: number; load: number }) {
-  const w = 400; const h = 120; const margin = 48; const beamY = 72; const beamLeft = margin; const beamRight = w - margin; const beamLen = beamRight - beamLeft;
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", maxHeight: 140 }} aria-label="Esquema da viga bi-apoiada" className="mt-[var(--spacing-md)]">
-      <line x1={beamLeft} y1={beamY} x2={beamRight} y2={beamY} stroke="var(--color-text-primary)" strokeWidth="3" />
-      <polygon points={`${beamLeft},${beamY} ${beamLeft - 11},${beamY + 20} ${beamLeft + 11},${beamY + 20}`} fill="var(--color-secondary)" opacity="0.9" />
-      <polygon points={`${beamRight},${beamY} ${beamRight - 11},${beamY + 20} ${beamRight + 11},${beamY + 20}`} fill="var(--color-secondary)" opacity="0.9" />
-      {Array.from({ length: 10 }, (_, i) => {
-        const x = beamLeft + (beamLen / 10) * (i + 0.5);
-        return (
-          <g key={i}>
-            <line x1={x} y1={beamY - 28} x2={x} y2={beamY - 5} stroke="var(--color-danger)" strokeWidth="1.5" />
-            <polygon points={`${x},${beamY - 5} ${x - 3},${beamY - 11} ${x + 3},${beamY - 11}`} fill="var(--color-danger)" />
-          </g>
-        );
-      })}
-      <line x1={beamLeft} y1={beamY - 28} x2={beamRight} y2={beamY - 28} stroke="var(--color-danger)" strokeWidth="1.5" />
-      <text x={w / 2} y={beamY + 42} textAnchor="middle" fontSize="11" fill="var(--color-text-secondary)" className="font-mono-data">L = {span} m</text>
-      <text x={w / 2} y={beamY - 36} textAnchor="middle" fontSize="11" fill="var(--color-danger)" className="font-mono-data">w = {load} kN/m</text>
-      <text x={beamLeft} y={beamY + 42} textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--color-secondary)" className="font-mono-code">A</text>
-      <text x={beamRight} y={beamY + 42} textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--color-secondary)" className="font-mono-code">B</text>
-    </svg>
   );
 }
