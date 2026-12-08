@@ -1,124 +1,117 @@
-# CalculaEng — Engineering Assistant
+# CalculaEng
 
-> Plataforma acadêmica de engenharia. Ferramentas técnicas com embasamento científico, referências normativas e explicações passo a passo.
+Calculadoras de engenharia e matemática no navegador. Quem estuda engenharia precisa conferir contas de tipos bem diferentes (uma viga, uma matriz, uma derivada), e o CalculaEng reúne essas contas em um só lugar.
 
-O **CalculaEng** deixou de ser apenas "um monte de calculadoras" para se tornar uma plataforma profissional que acompanha o estudante desde o ciclo básico (Cálculo, Álgebra, Física) até as disciplinas profissionalizantes de Engenharia.
+**[Como rodar](#como-rodar)** | [Ver código](#ver-código)
 
----
+![Tela de cálculo de viga: desenho da viga, resultado, forças nos apoios e passo a passo](docs/viga.png)
 
-## 🧭 Princípios do Produto (Nossa Filosofia)
+## O que dá para fazer
 
-Todo cálculo realizado pela plataforma deve, obrigatoriamente:
-1. **Ser tecnicamente correto** (precisão matemática e física).
-2. **Ensinar enquanto calcula** (mostrar o passo a passo da resolução).
-3. **Explicar suas hipóteses** (o que foi assumido para o cálculo ser válido).
-4. **Mostrar referências** (livros e normas técnicas associadas).
-5. **Facilitar a vida do estudante** (interface limpa, sem anúncios ou complexidade desnecessária).
-6. **Continuar útil para o engenheiro profissional** (ferramentas precisas e validadas).
+1. **Calcular uma viga** apoiada nas duas pontas com carga distribuída: forças nos apoios, esforço cortante máximo, momento fletor máximo e o passo a passo.
+2. **Resolver contas de matemática**: derivadas, integrais, equações, matrizes, números complexos, trigonometria e estatística.
+3. **Consultar uma biblioteca de fórmulas** com variáveis, hipóteses, limitações e erros comuns.
 
----
+![Tela inicial com o botão "Calcular uma viga" e a lista das outras calculadoras](docs/home.png)
 
-## 🏛️ Arquitetura do Sistema (Layered Architecture)
-
-O projeto segue uma arquitetura em camadas de nível comercial, permitindo crescimento infinito sem degradação do código:
+## Como funciona
 
 ```text
-[ 1 ] UI (React + Tailwind + Tema Omnitrix)
-       ↳ Gerencia apenas componentes visuais (botões, inputs, cards padronizados via EngineResultView).
-  ↓
-[ 2 ] Features (Formulários e Páginas)
-       ↳ Onde a UI encontra a lógica de negócio do frontend (React Router).
-  ↓
-[ 3 ] Visualization (Camada Gráfica)
-       ↳ Renderização de gráficos, diagramas de vigas, vetores (SVG/Canvas).
-  ↓
-[ 4 ] Engine (Backend Spring Boot)
-       ↳ Executa os cálculos pesados, derivações simbólicas e lógica de engenharia (retornando EngineResultDto).
-  ↓
-[ 5 ] Knowledge Base (JSON / Base de Conhecimento)
-       ↳ Fórmulas, propriedades de materiais, constantes físicas e normas.
-  ↓
-[ 6 ] Repository (Abstração de Dados)
-       ↳ Esconde de onde o Knowledge vem, servindo os dados de forma fluída ao frontend.
+Navegador (React)  --  JSON  -->  API (Spring Boot)
+                                     |-- Symja: álgebra, cálculo e matrizes
+                                     |-- Commons Math: estatística
 ```
 
----
+| Parte | Tecnologias |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router, PWA (`vite-plugin-pwa`) |
+| Backend | Java 21, Spring Boot 3.2, Symja, Apache Commons Math |
+| Testes | JUnit e MockMvc no backend, Vitest e Testing Library no frontend |
+| Entrega | GitHub Actions, Dockerfile para a API |
 
-## 🛠️ Estado Atual do Projeto (Release Candidate / Pré-Deploy)
+O backend não usa banco de dados. A biblioteca de fórmulas é um conjunto de arquivos JSON dentro do frontend.
 
-A fundação arquitetural foi concluída com êxito. O sistema hoje possui um contrato 100% unificado de front a back.
+### Rotas da API
 
-### 1. Frontend (React 19 + TypeScript + Vite)
-- **Design System Omnitrix:** Dark mode elegante com tons neon, glassmorphism e micro-animações.
-- **EngineResultView:** Componente universal de UI. Todos os formulários delegam a renderização das respostas (passos a passo, resultados matemáticos em LaTeX, gráficos e avisos) para este motor de visualização.
-- **Integração Progressiva (Fallback):** Respostas de API antigas são automaticamente convertidas no frontend para o novo formato de contrato (`EngineResult`), garantindo estabilidade e visual padronizado em todo o site.
-- **Code-Splitting e Otimização:** O build de produção compila módulos de cálculo de forma separada, garantindo carregamento instantâneo. Build validado sem warnings ou erros de tipagem.
+| Rota | Para quê |
+|---|---|
+| `GET /api/health` | verificar se a API está no ar |
+| `POST /api/basico/calcular` | operações básicas |
+| `POST /api/cientifico/calcular` | trigonometria e logaritmos |
+| `POST /api/symbolic` | álgebra e cálculo |
+| `POST /api/matrizes/calcular` | matrizes e vetores |
+| `POST /api/complexos` | números complexos |
+| `POST /api/estatistica/calcular` | estatística e probabilidade |
+| `POST /api/templates/beam` | viga bi-apoiada |
 
-### 2. Backend (Spring Boot + Java)
-- **Contrato Unificado (`EngineResultDto`):** Todos os módulos de cálculo foram redesenhados ou contam com wrappers para conversar usando um contrato único: fornecendo variáveis simbólicas, etapas descritivas (`EngineStepDto`), gráficos paramétricos (`EngineGraphDto`) e avisos padronizados.
-- **Tratamento de Exceções:** `GlobalExceptionHandler` intercepta exceções e mapeia para contratos amigáveis ao invés de estourar traces técnicos no cliente.
-
-### 3. Módulos Implementados (Motores Ativos)
-**Matemática:**
-1. Básica (`/matematica/basico`)
-2. Científica (`/matematica/cientifico`)
-3. Álgebra e Equações (`/matematica/algebra`)
-4. Cálculo Diferencial e Integral (`/matematica/calculo`)
-5. Matrizes e Vetores (`/matematica/matrizes`)
-6. Números Complexos (`/matematica/complexos`)
-7. Estatística e Probabilidade (`/matematica/estatistica`)
-
-**Engenharia:**
-8. Estruturas: Vigas Bi-apoiadas (`/engenharia/vigas`)
-
-### 4. Biblioteca de Conhecimento (`/biblioteca`)
-- Abstração via `KnowledgeRepository`.
-- Base de fórmulas e constantes consultáveis contendo: equação em LaTeX, variáveis, unidades, limitações, hipóteses e referências.
-
----
-
-## 🔍 Descrição Detalhada: Função por Função (Código)
-
-Para entender a base de código, acompanhe o fluxo abaixo:
-
-### A. Camada Frontend (`frontend/src/`)
-1. **`App.tsx` & `main.tsx`:** O coração da aplicação. Define o Roteador, injeta contextos e faz o *lazy load* dinâmico das páginas e calculadoras. É aqui que o Tema Omnitrix é injetado.
-2. **`components/layout/`:** Navegação mobile e desktop baseada em roteamento moderno.
-3. **`components/engine/EngineResultView.tsx`:** Componente responsável por ler o JSON rico (EngineResult) e renderizar matematicamente os resultados e seus passos usando componentes avançados.
-4. **`features/home/` e `features/biblioteca/`:** Páginas que integram a experiência de ensino ao lado das calculadoras puras.
-5. **`repository/index.ts`:** A camada anticorrupção do banco de dados (ex: busca fórmulas a partir de IDs).
-6. **`core/types/engine.ts`:** O Arquivo Mais Importante. Define a interface `EngineResult`, que dita como o backend responde a todo cálculo e como o frontend renderiza.
-
-### B. Camada Backend (`backend/src/main/java/br/calculaeng/backend/`)
-1. **`controller/`:** Pontos de entrada HTTP. Focam em validar os DTOs de entrada e despachar a execução.
-2. **`dto/`:** Modelam de forma estrita o que entra (ex: `BeamRequest`) e o que sai (ex: subclasses de `EngineResultDto`).
-3. **`service/`:** A camada de domínio onde a matemática real acontece. (Cálculos de integrais simbólicas, trigonometria, equações estáticas, etc).
-4. **`GlobalExceptionHandler.java`:** Ponto de segurança que evita vazamento de stacktraces para a UI.
-
----
-
-## 🚀 Próximos Passos (Evolução Contínua)
-
-O projeto está pronto para a esteira de produção. As próximas *features* programadas focam em confiabilidade e usabilidade avançada:
-
-### 1. Progressive Web App (PWA)
-- Transformar a interface web em aplicativo instalável via Chrome/Safari com funcionamento offline (ideal para estudantes na sala de aula).
-
-### 2. Testes Unitários Abrangentes
-- Cobertura de testes automatizados na camada de serviços (Service) do backend garantindo estabilidade no processamento de matrizes, cálculo de integrais e vigas perante novos casos de uso.
-
----
-
-## 💻 Comandos para Desenvolvimento
+Exemplo, com a API rodando:
 
 ```bash
-# Iniciar o Backend (Terminal 1)
-cd backend
-mvn spring-boot:run
-# Roda em http://localhost:8080
-
-# Iniciar o Frontend (Terminal 2)
-cd frontend
-npm run dev
-# Roda em http://localhost:5173
+curl -X POST http://localhost:8080/api/templates/beam \
+  -H 'Content-Type: application/json' \
+  -d '{"span":{"value":6,"unit":"m"},"load":{"value":10,"unit":"kN/m"}}'
 ```
+
+## Como rodar
+
+Você precisa de **JDK 21** e **Node.js 22**. O Maven não precisa estar instalado: o projeto usa o Maven Wrapper (`mvnw`). Com JDK 25 a compilação falha, porque a versão do Lombok usada aqui não funciona nele.
+
+Terminal 1, a API em `http://localhost:8080`:
+
+```bash
+cd backend
+./mvnw spring-boot:run        # no Windows: mvnw.cmd spring-boot:run
+```
+
+Terminal 2, o site em `http://localhost:5173`:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+O site procura a API em `http://localhost:8080`. Para usar outro endereço, copie `frontend/.env.example` para `frontend/.env` e ajuste `VITE_API_URL`.
+
+Só a API, com Docker:
+
+```bash
+docker build -t calculaeng-api .
+docker run --rm -p 8080:8080 calculaeng-api
+```
+
+## Testes
+
+```bash
+cd backend && ./mvnw test
+cd frontend && npm run lint && npm test && npm run build
+```
+
+O GitHub Actions roda esses comandos a cada push e pull request ([`ci.yml`](.github/workflows/ci.yml)). O build da imagem Docker não executa os testes.
+
+## Deploy
+
+- **API:** use o `Dockerfile` da raiz. Defina `SPRING_PROFILES_ACTIVE=prod` e `CORS_ALLOWED_ORIGINS` com o endereço do site. Sem o perfil `prod`, a variável `CORS_ALLOWED_ORIGINS` é ignorada e o navegador bloqueia as chamadas.
+- **Site:** veja [`frontend/README-DEPLOY.md`](frontend/README-DEPLOY.md).
+
+## Limitações conhecidas
+
+- O tratamento de erros inesperados na API ainda precisa ser corrigido: alguns pedidos inválidos voltam com o código HTTP errado e com detalhes internos na mensagem. Os testes que descrevem o comportamento esperado estão desativados em [`GlobalExceptionHandlerTest`](backend/src/test/java/br/calculaeng/backend/controller/GlobalExceptionHandlerTest.java).
+- A viga calculada é só a bi-apoiada com carga uniformemente distribuída, sem diagrama de esforços.
+- As expressões de álgebra e cálculo seguem a sintaxe do Symja, e os resultados saem nessa notação (por exemplo, `{{x->6,y->4}}`).
+- A biblioteca mostra as equações como texto LaTeX, sem formatação.
+- A API não tem autenticação nem limite de requisições.
+
+## Ver código
+
+| Onde | O que tem |
+|---|---|
+| [`backend/src/main/java/br/calculaeng/backend/service`](backend/src/main/java/br/calculaeng/backend/service) | os cálculos (a estatística está em [`services`](backend/src/main/java/br/calculaeng/backend/services)) |
+| [`backend/src/main/java/br/calculaeng/backend/controller`](backend/src/main/java/br/calculaeng/backend/controller) | as rotas da API |
+| [`backend/src/test`](backend/src/test) | testes do backend |
+| [`frontend/src/components`](frontend/src/components) | formulários e tela de resultado |
+| [`legacy-swing`](legacy-swing) | a primeira versão, uma calculadora desktop em Java Swing |
+
+## Contato
+
+[LinkedIn](https://www.linkedin.com/in/nataborgess/)
