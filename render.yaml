@@ -1,0 +1,17 @@
+# API da calculadora no Render (New > Blueprint). O site continua na Vercel.
+services:
+  - type: web
+    name: calculaeng-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: virginia
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://calculadora-engenharia.vercel.app
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"

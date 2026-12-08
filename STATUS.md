@@ -20,5 +20,6 @@ A biblioteca de fórmulas (`/biblioteca`) tem 20 fórmulas em JSON. Há também 
 ## Pendências
 
 - Os formatos de resposta e de erro mudam de uma rota para outra.
-- A API não tem autenticação, limite de requisições nem documentação OpenAPI.
+- A API não tem autenticação nem documentação OpenAPI. O limite de pedidos vale só no perfil `prod`, fica na memória e não impede um ataque vindo de muitos endereços.
+- A API ainda não está publicada: o site na Vercel só calcula depois disso (ver `frontend/README-DEPLOY.md`).
 - Fora da viga, os resultados usam ponto decimal.

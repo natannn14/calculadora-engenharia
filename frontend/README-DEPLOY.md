@@ -2,6 +2,12 @@
 
 Siga os passos abaixo para fazer o deploy do frontend na Vercel ou Netlify de forma integrada ao backend.
 
+## Primeiro: a API no Render
+
+O `render.yaml` da raiz já descreve o serviço, com o perfil `prod`, a origem do site e o limite de pedidos (20 cálculos por minuto por visitante). No Render: **New > Blueprint**, escolha este repositório e confirme. Depois copie o endereço do serviço criado.
+
+No plano gratuito o serviço dorme sem uso, e o primeiro cálculo depois disso demora.
+
 ## Pré-requisitos
 Certifique-se de que o backend já foi implantado (ex: no Render) e que você tem a URL pública da API, como `https://calculaeng-backend.onrender.com`.
 
