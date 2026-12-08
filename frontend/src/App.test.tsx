@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { describe, it, expect, vi } from 'vitest';
@@ -18,15 +19,38 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
+function abrir(rota: string) {
+  return render(
+    <MemoryRouter initialEntries={[rota]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
 describe('App', () => {
-  it('abre na home com o nome do projeto e o acesso às calculadoras', async () => {
-    render(
-      <MemoryRouter>
-        <App />
-      </MemoryRouter>,
-    );
-    expect(screen.getAllByText('CalculaEng').length).toBeGreaterThan(0);
+  it('a home tem uma ação principal que leva ao cálculo de viga', async () => {
+    const usuario = userEvent.setup();
+    abrir('/');
+
     // A home é carregada sob demanda (lazy).
-    expect(await screen.findByText(/Todas as Calculadoras/i)).toBeInTheDocument();
+    await usuario.click(await screen.findByRole('link', { name: 'Calcular uma viga' }));
+
+    expect(await screen.findByRole('button', { name: 'Calcular Viga' })).toBeInTheDocument();
+  });
+
+  it('a home aponta para o código no GitHub', async () => {
+    abrir('/');
+
+    expect(await screen.findByRole('link', { name: 'Ver código' })).toHaveAttribute(
+      'href',
+      'https://github.com/natannn14/calculadora-engenharia',
+    );
+  });
+
+  it('não oferece módulos que ainda não existem', async () => {
+    abrir('/');
+    await screen.findByRole('link', { name: 'Calcular uma viga' });
+
+    expect(screen.queryByText(/em breve|Ferramentas|Configurações|Física|referências normativas/i)).toBeNull();
   });
 });
