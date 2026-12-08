@@ -13,4 +13,23 @@
 @keyframes slideUp {
   0% { opacity: 0; transform: translateY(10px); }
   100% { opacity: 1; transform: translateY(0); }
-}\n
+}
+
+/* Quem pede menos movimento: sem deslocamentos nem giros; cores e opacidade continuam. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-property: color, background-color, border-color, opacity, box-shadow !important;
+  }
+
+  .animate-spin,
+  .animate-pulse {
+    animation: none !important;
+  }
+
+  .animate-slide-up {
+    animation-name: fadeIn !important;
+  }
+}
